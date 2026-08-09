@@ -1,10 +1,5 @@
 {
   "values": [
-    "minecraft:cake",
-    "minecraft:cocoa_beans",
-    "minecraft:honey_bottle",
-    "minecraft:honeycomb",
-    "minecraft:sugar",
     {
       "id": "aoa3:candy_cane",
       "required": false
@@ -270,6 +265,22 @@
       "required": false
     },
     {
+      "id": "forestry:ambrosia",
+      "required": false
+    },
+    {
+      "id": "forestry:honey_drop",
+      "required": false
+    },
+    {
+      "id": "forestry:honey_pot",
+      "required": false
+    },
+    {
+      "id": "forestry:honeydew",
+      "required": false
+    },
+    {
       "id": "frozenup:truffle",
       "required": false
     },
@@ -317,6 +328,11 @@
       "id": "minecolonies:raw_pumpkin_pie",
       "required": false
     },
+    "minecraft:cake",
+    "minecraft:cocoa_beans",
+    "minecraft:honey_bottle",
+    "minecraft:honeycomb",
+    "minecraft:sugar",
     {
       "id": "neapolitan:adzuki_cake",
       "required": false

@@ -1,13 +1,21 @@
 {
   "values": [
-    "minecraft:apple",
-    "minecraft:chorus_fruit",
-    "minecraft:enchanted_golden_apple",
-    "minecraft:glow_berries",
-    "minecraft:golden_apple",
-    "minecraft:melon",
-    "minecraft:melon_slice",
-    "minecraft:sweet_berries",
+    {
+      "id": "#c:berries",
+      "required": false
+    },
+    {
+      "id": "#c:foods/berries",
+      "required": false
+    },
+    {
+      "id": "#c:foods/fruits",
+      "required": false
+    },
+    {
+      "id": "#c:fruits",
+      "required": false
+    },
     {
       "id": "alexsmobs:banana",
       "required": false
@@ -26,6 +34,10 @@
     },
     {
       "id": "aoa3:nature_melon_slice",
+      "required": false
+    },
+    {
+      "id": "apricot",
       "required": false
     },
     {
@@ -194,10 +206,6 @@
     },
     {
       "id": "croptopia:apple_pie",
-      "required": false
-    },
-    {
-      "id": "apricot",
       "required": false
     },
     {
@@ -441,6 +449,58 @@
       "required": false
     },
     {
+      "id": "forestry:apple_orange",
+      "required": false
+    },
+    {
+      "id": "forestry:banana",
+      "required": false
+    },
+    {
+      "id": "forestry:cherry",
+      "required": false
+    },
+    {
+      "id": "forestry:chestnut",
+      "required": false
+    },
+    {
+      "id": "forestry:currant",
+      "required": false
+    },
+    {
+      "id": "forestry:dates",
+      "required": false
+    },
+    {
+      "id": "forestry:elderberry",
+      "required": false
+    },
+    {
+      "id": "forestry:lemon",
+      "required": false
+    },
+    {
+      "id": "forestry:orange",
+      "required": false
+    },
+    {
+      "id": "forestry:papaya",
+      "required": false
+    },
+    {
+      "id": "forestry:peach",
+      "required": false
+    },
+    {
+      "id": "forestry:plum",
+      "required": false
+    },
+    {
+      "id": "forestry:walnut",
+      "required": false
+    },
+    {
       "id": "fruittrees:cherry",
       "required": false
     },
@@ -492,6 +552,14 @@
       "id": "integrateddynamics:menril_berries",
       "required": false
     },
+    "minecraft:apple",
+    "minecraft:chorus_fruit",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:glow_berries",
+    "minecraft:golden_apple",
+    "minecraft:melon",
+    "minecraft:melon_slice",
+    "minecraft:sweet_berries",
     {
       "id": "neapolitan:banana",
       "required": false

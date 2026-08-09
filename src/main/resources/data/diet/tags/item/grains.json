@@ -1,8 +1,5 @@
 {
   "values": [
-    "minecraft:bread",
-    "minecraft:cake",
-    "minecraft:wheat",
     {
       "id": "alexsmobs:shrimp_fried_rice",
       "required": false
@@ -156,6 +153,10 @@
       "required": false
     },
     {
+      "id": "forestry:honeyed_slice",
+      "required": false
+    },
+    {
       "id": "iceandfire:cannoli",
       "required": false
     },
@@ -167,6 +168,9 @@
       "id": "minecolonies:raw_pumpkin_pie",
       "required": false
     },
+    "minecraft:bread",
+    "minecraft:cake",
+    "minecraft:wheat",
     {
       "id": "neapolitan:adzuki_cake",
       "required": false
