@@ -1,28 +1,16 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
  */
-
 package com.illusivesoulworks.diet.platform.services;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 
 public interface IClientService {
+    public int getGuiLeft(AbstractContainerScreen<?> var1);
 
-  int getGuiLeft(AbstractContainerScreen<?> containerScreen);
-
-  int getGuiTop(AbstractContainerScreen<?> containerScreen);
+    public int getGuiTop(AbstractContainerScreen<?> var1);
 }
+

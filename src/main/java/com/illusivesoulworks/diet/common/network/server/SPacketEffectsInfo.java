@@ -1,49 +1,44 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.nbt.Tag
+ *  net.minecraft.network.RegistryFriendlyByteBuf
+ *  net.minecraft.network.codec.StreamCodec
+ *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
+ *  net.minecraft.network.protocol.common.custom.CustomPacketPayload$Type
+ *  net.neoforged.neoforge.network.handling.IPayloadContext
  */
-
 package com.illusivesoulworks.diet.common.network.server;
 
-import com.illusivesoulworks.diet.DietConstants;
+import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.client.DietClientPacketReceiver;
 import com.illusivesoulworks.diet.common.data.effect.DietEffectsInfo;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SPacketEffectsInfo(DietEffectsInfo info) implements CustomPacketPayload {
+public record SPacketEffectsInfo(DietEffectsInfo info) implements CustomPacketPayload
+{
+    public static final CustomPacketPayload.Type<SPacketEffectsInfo> TYPE = new CustomPacketPayload.Type(DietCommonMod.resource("effects_info"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SPacketEffectsInfo> STREAM_CODEC = StreamCodec.ofMember(SPacketEffectsInfo::write, SPacketEffectsInfo::new);
 
-  public static final Type<SPacketEffectsInfo> TYPE =
-      new Type<>(ResourceLocation.fromNamespaceAndPath(DietConstants.MOD_ID, "effects_info"));
+    public SPacketEffectsInfo(RegistryFriendlyByteBuf buf) {
+        this(DietEffectsInfo.read(buf.readNbt()));
+    }
 
-  public static final StreamCodec<FriendlyByteBuf, SPacketEffectsInfo> STREAM_CODEC =
-      StreamCodec.composite(
-          ByteBufCodecs.COMPOUND_TAG,
-          payload -> payload.info().write(),
-          tag -> new SPacketEffectsInfo(DietEffectsInfo.read(tag))
-      );
+    public void write(RegistryFriendlyByteBuf buf) {
+        buf.writeNbt((Tag)this.info.write());
+    }
 
-  @Override
-  public Type<? extends CustomPacketPayload> type() {
-    return TYPE;
-  }
+    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 
-  public static void handle(SPacketEffectsInfo payload) {
-    DietClientPacketReceiver.handleEffectsInfo(payload.info());
-  }
+    public static void handle(SPacketEffectsInfo msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> DietClientPacketReceiver.handleEffectsInfo(msg.info));
+    }
 }
+

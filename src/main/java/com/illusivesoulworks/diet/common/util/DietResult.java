@@ -1,47 +1,33 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
  */
-
 package com.illusivesoulworks.diet.common.util;
 
-import java.util.HashMap;
-import java.util.Map;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.type.IDietResult;
+import java.util.HashMap;
+import java.util.Map;
 
-public class DietResult implements IDietResult {
+public class DietResult
+implements IDietResult {
+    public static final IDietResult EMPTY = new DietResult();
+    private final Map<IDietGroup, Float> groups;
 
-  public static final IDietResult EMPTY = new DietResult();
+    private DietResult() {
+        this(new HashMap<IDietGroup, Float>());
+    }
 
-  private final Map<IDietGroup, Float> groups;
+    public DietResult(Map<IDietGroup, Float> groups) {
+        this.groups = groups;
+    }
 
-  private DietResult() {
-    this(new HashMap<>());
-  }
+    @Override
+    public Map<IDietGroup, Float> get() {
+        return this.groups;
+    }
 
-  public DietResult(Map<IDietGroup, Float> groups) {
-    this.groups = groups;
-  }
-
-  @Override
-  public Map<IDietGroup, Float> get() {
-    return groups;
-  }
-
-  public float get(IDietGroup group) {
-    return groups.getOrDefault(group, 0.0f);
-  }
+    public float get(IDietGroup group) {
+        return this.groups.getOrDefault(group, Float.valueOf(0.0f)).floatValue();
+    }
 }
+

@@ -1,13 +1,17 @@
-# Diet
+# Diet (NeoForge 1.21.1)
 [![](http://cf.way2muchnoise.eu/versions/diet.svg)](https://www.curseforge.com/minecraft/mc-mods/diet)
 [![](http://cf.way2muchnoise.eu/short_diet_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/diet/files)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg?&style=flat-square)](https://www.gnu.org/licenses/lgpl-3.0)
-[![ko-fi](https://img.shields.io/badge/Support%20Me-Ko--fi-%23FF5E5B?style=flat-square)](https://ko-fi.com/C0C1NL4O)
+[![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-orange.svg?style=flat-square)](https://neoforged.net/)
 
 Diet is a mod that facilitates the creation and management of dietary food groups in Minecraft. Diet
 comes with a default configuration that creates five classical food groups (fruits, grains, vegetables,
 proteins, and sugars). The mod is highly configurable; users and modpack developers can define their
 own food groups, classifications, and diet effects.
+
+> **Note on NeoForge 1.21.1 Port**:
+> This version has been ported to **NeoForge 1.21.1**.
+> **SpectreLib** source code is directly embedded into this mod, generating a single self-contained JAR file with zero external library dependencies required!
 
 ## Features
 

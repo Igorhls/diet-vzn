@@ -1,30 +1,23 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.world.entity.ai.attributes.AttributeInstance
+ *  net.minecraft.world.entity.player.Player
  */
-
 package com.illusivesoulworks.diet.common.util;
 
-import com.illusivesoulworks.diet.DietForgeMod;
+import com.illusivesoulworks.diet.api.DietApi;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 
 public class DietRegeneration {
-
-  public static boolean hasRegen(Player player, boolean flag) {
-    AttributeInstance attributeInstance = player.getAttribute(DietForgeMod.NATURAL_REGEN);
-    return flag && (attributeInstance == null || attributeInstance.getValue() >= 1.0d);
-  }
+    public static boolean hasRegen(Player player, boolean flag) {
+        if (DietApi.getInstance().getNaturalRegeneration() == null) {
+            return flag;
+        }
+        AttributeInstance attributeInstance = player.getAttribute(DietApi.getInstance().getNaturalRegeneration());
+        return flag && (attributeInstance == null || attributeInstance.getValue() >= 1.0);
+    }
 }
+

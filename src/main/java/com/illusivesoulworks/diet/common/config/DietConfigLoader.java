@@ -1,43 +1,26 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.illusivesoulworks.spectrelib.config.SpectreConfig
+ *  com.illusivesoulworks.spectrelib.config.SpectreConfig$Type
+ *  com.illusivesoulworks.spectrelib.config.SpectreConfigLoader
+ *  com.illusivesoulworks.spectrelib.config.SpectreConfigSpec
  */
-
 package com.illusivesoulworks.diet.common.config;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
+import com.illusivesoulworks.diet.common.config.DietConfig;
+import com.illusivesoulworks.spectrelib.config.SpectreConfig;
+import com.illusivesoulworks.spectrelib.config.SpectreConfigLoader;
+import com.illusivesoulworks.spectrelib.config.SpectreConfigSpec;
 
 public class DietConfigLoader {
-
-  public static void setup(ModContainer modContainer, IEventBus modEventBus) {
-    modContainer.registerConfig(ModConfig.Type.CLIENT, DietConfig.CLIENT_SPEC);
-    modContainer.registerConfig(ModConfig.Type.SERVER, DietConfig.SERVER_SPEC);
-
-    modEventBus.addListener((ModConfigEvent.Loading evt) -> {
-      if (evt.getConfig().getSpec() == DietConfig.SERVER_SPEC) {
-        DietConfig.SERVER.initializedFoodOverrides = false;
-      }
-    });
-
-    modEventBus.addListener((ModConfigEvent.Reloading evt) -> {
-      if (evt.getConfig().getSpec() == DietConfig.SERVER_SPEC) {
-        DietConfig.SERVER.initializedFoodOverrides = false;
-      }
-    });
-  }
+    public static void setup() {
+        SpectreConfigLoader.add((SpectreConfig.Type)SpectreConfig.Type.CLIENT, (SpectreConfigSpec)DietConfig.CLIENT_SPEC, (String)"diet");
+        SpectreConfig cfg = SpectreConfigLoader.add((SpectreConfig.Type)SpectreConfig.Type.SERVER, (SpectreConfigSpec)DietConfig.SERVER_SPEC, (String)"diet");
+        cfg.addLoadListener((config, flag) -> {
+            DietConfig.SERVER.initializedFoodOverrides = false;
+        });
+    }
 }
+

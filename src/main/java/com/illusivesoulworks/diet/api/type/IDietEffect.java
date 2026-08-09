@@ -1,32 +1,24 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.resources.ResourceLocation
  */
-
 package com.illusivesoulworks.diet.api.type;
 
+import com.illusivesoulworks.diet.api.type.IDietAttribute;
+import com.illusivesoulworks.diet.api.type.IDietCondition;
+import com.illusivesoulworks.diet.api.type.IDietStatusEffect;
 import java.util.List;
-import java.util.UUID;
+import net.minecraft.resources.ResourceLocation;
 
 public interface IDietEffect {
+    public List<IDietCondition> getConditions();
 
-  List<IDietCondition> getConditions();
+    public List<IDietAttribute> getAttributes();
 
-  List<IDietAttribute> getAttributes();
+    public List<IDietStatusEffect> getStatusEffects();
 
-  List<IDietStatusEffect> getStatusEffects();
-
-  UUID getUuid();
+    public ResourceLocation getId();
 }
+

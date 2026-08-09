@@ -113,7 +113,8 @@ var replaceProperties = [
         mod_author: mod_author,
         mod_description: mod_description,
         issue_tracker: issue_tracker,
-        license: license
+        license: license,
+        spectrelib_version: spectrelib_version
 ]
 
 processResources {

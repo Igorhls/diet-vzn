@@ -1,20 +1,12 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.nbt.CompoundTag
+ *  net.minecraft.tags.TagKey
+ *  net.minecraft.world.item.Item
+ *  net.minecraft.world.item.ItemStack
  */
-
 package com.illusivesoulworks.diet.api.type;
 
 import com.illusivesoulworks.diet.api.util.DietColor;
@@ -24,26 +16,26 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public interface IDietGroup {
+    public String getName();
 
-  String getName();
+    public Item getIcon();
 
-  Item getIcon();
+    public DietColor getColor();
 
-  DietColor getColor();
+    public float getDefaultValue();
 
-  float getDefaultValue();
+    public int getOrder();
 
-  int getOrder();
+    public double getGainMultiplier();
 
-  double getGainMultiplier();
+    public double getDecayMultiplier();
 
-  double getDecayMultiplier();
+    public boolean isBeneficial();
 
-  boolean isBeneficial();
+    public TagKey<Item> getTag();
 
-  TagKey<Item> getTag();
+    public boolean contains(ItemStack var1);
 
-  boolean contains(ItemStack stack);
-
-  CompoundTag save();
+    public CompoundTag save();
 }
+

@@ -1,20 +1,23 @@
 /*
- * Copyright (C) 2021-2023 Illusive Soulworks
- *
- * Diet is free software: you can redistribute it and/or modify it
- * under the terms of the GNU Lesser General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * any later version.
- *
- * Diet is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public
- * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.mojang.brigadier.arguments.ArgumentType
+ *  net.minecraft.core.BlockPos
+ *  net.minecraft.resources.ResourceLocation
+ *  net.minecraft.server.level.ServerPlayer
+ *  net.minecraft.tags.TagKey
+ *  net.minecraft.world.effect.MobEffect
+ *  net.minecraft.world.entity.ai.attributes.Attribute
+ *  net.minecraft.world.entity.player.Player
+ *  net.minecraft.world.food.FoodProperties
+ *  net.minecraft.world.item.Item
+ *  net.minecraft.world.item.ItemStack
+ *  net.minecraft.world.level.Level
+ *  net.minecraft.world.level.block.state.BlockState
+ *  net.minecraft.world.phys.BlockHitResult
+ *  org.apache.commons.lang3.tuple.Triple
  */
-
 package com.illusivesoulworks.diet.platform.services;
 
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -38,33 +41,32 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.tuple.Triple;
 
 public interface IRegistryService {
+    public Optional<Item> getItem(ResourceLocation var1);
 
-  Optional<Item> getItem(ResourceLocation resourceLocation);
+    public ResourceLocation getItemKey(Item var1);
 
-  ResourceLocation getItemKey(Item item);
+    public Optional<Attribute> getAttribute(ResourceLocation var1);
 
-  Optional<Attribute> getAttribute(ResourceLocation resourceLocation);
+    public ResourceLocation getAttributeKey(Attribute var1);
 
-  ResourceLocation getAttributeKey(Attribute attribute);
+    public Optional<MobEffect> getStatusEffect(ResourceLocation var1);
 
-  Optional<MobEffect> getStatusEffect(ResourceLocation resourceLocation);
+    public ResourceLocation getStatusEffectKey(MobEffect var1);
 
-  ResourceLocation getStatusEffectKey(MobEffect effect);
+    public FoodProperties getFoodProperties(ItemStack var1, Player var2);
 
-  FoodProperties getFoodProperties(ItemStack stack, Player player);
+    public BiFunction<Player, ItemStack, Triple<List<ItemStack>, Integer, Float>> getOverride(Item var1);
 
-  BiFunction<Player, ItemStack, Triple<List<ItemStack>, Integer, Float>> getOverride(Item item);
+    public boolean isIngredient(ItemStack var1);
 
-  boolean isIngredient(ItemStack stack);
+    public boolean isSpecialFood(ItemStack var1);
 
-  boolean isSpecialFood(ItemStack stack);
+    public Collection<Item> getItems();
 
-  Collection<Item> getItems();
+    public Collection<Item> getTagItems(TagKey<Item> var1);
 
-  Collection<Item> getTagItems(TagKey<Item> tagKey);
+    public ItemStack getPickStack(BlockState var1, BlockHitResult var2, Level var3, BlockPos var4, ServerPlayer var5);
 
-  ItemStack getPickStack(BlockState state, BlockHitResult result, Level world, BlockPos pos,
-                         ServerPlayer player);
-
-  ArgumentType<String> getModIdArgument();
+    public ArgumentType<String> getModIdArgument();
 }
+
