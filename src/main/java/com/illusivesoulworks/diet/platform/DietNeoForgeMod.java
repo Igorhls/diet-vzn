@@ -17,6 +17,8 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,10 +33,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class DietNeoForgeMod {
     public static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENTS = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, "diet");
     public static final Supplier<SingletonArgumentInfo<DietGroupArgument>> DIET_GROUP_ARGUMENT = COMMAND_ARGUMENTS.register("groups", () -> ArgumentTypeInfos.registerByClass(DietGroupArgument.class, SingletonArgumentInfo.contextFree(DietGroupArgument::group)));
+    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, "diet");
+    public static final net.neoforged.neoforge.registries.DeferredHolder<Attribute, Attribute> NATURAL_REGENERATION = ATTRIBUTES.register("natural_regeneration", () -> new RangedAttribute("attribute.name.diet.natural_regeneration", 1.0, 0.0, 2.0).setSyncable(true));
 
     public DietNeoForgeMod(IEventBus modEventBus) {
         DietApi.setInstance(new DietApiImpl());
         DietConfigLoader.setup();
+        ATTRIBUTES.register(modEventBus);
         DietAttachments.ATTACHMENT_TYPES.register(modEventBus);
         COMMAND_ARGUMENTS.register(modEventBus);
         DietNeoForgeNetwork.register(modEventBus);

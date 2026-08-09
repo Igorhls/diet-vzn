@@ -25,10 +25,9 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Triple;
+import com.illusivesoulworks.diet.platform.DietNeoForgeMod;
 
 public class DietApiImpl extends DietApi {
-    private static final Attribute NATURAL_REGEN_VAL = new RangedAttribute("diet.naturalRegeneration", 1.0, 0.0, 2.0).setSyncable(true);
-    private static final Holder<Attribute> NATURAL_REGEN = Holder.direct(NATURAL_REGEN_VAL);
 
     @Override
     public Set<IDietGroup> getGroups(Player player, ItemStack input) {
@@ -139,6 +138,6 @@ public class DietApiImpl extends DietApi {
 
     @Override
     public Holder<Attribute> getNaturalRegeneration() {
-        return NATURAL_REGEN;
+        return DietNeoForgeMod.NATURAL_REGENERATION;
     }
 }
