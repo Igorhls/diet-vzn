@@ -1,8 +1,8 @@
-# Diet (NeoForge 1.21.1)
-[![](http://cf.way2muchnoise.eu/versions/diet.svg)](https://www.curseforge.com/minecraft/mc-mods/diet)
-[![](http://cf.way2muchnoise.eu/short_diet_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/diet/files)
+# Diet VZN Edition (NeoForge 1.21.1)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg?&style=flat-square)](https://www.gnu.org/licenses/lgpl-3.0)
 [![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-orange.svg?style=flat-square)](https://neoforged.net/)
+
+**Diet VZN Edition** is a continuation and port of Diet for **NeoForge 1.21.1**, maintained by **Vyzon_775** (originally created by Illusive Soulworks).
 
 Diet is a mod that facilitates the creation and management of dietary food groups in Minecraft. Diet
 comes with a default configuration that creates five classical food groups (fruits, grains, vegetables,
@@ -10,8 +10,9 @@ proteins, and sugars). The mod is highly configurable; users and modpack develop
 own food groups, classifications, and diet effects.
 
 > **Note on NeoForge 1.21.1 Port**:
-> This version has been ported to **NeoForge 1.21.1**.
-> **SpectreLib** source code is directly embedded into this mod, generating a single self-contained JAR file with zero external library dependencies required!
+> - Updated and maintained by **Vyzon_775**.
+> - **SpectreLib** source code is directly embedded into this mod, generating a single self-contained JAR file with zero external library dependencies required!
+> - Native support for Vanilla food items, Forestry fruits & honeys, and modern NeoForge item tags (`#c:fruits`, `#c:berries`, etc.).
 
 ## Features
 
@@ -76,7 +77,7 @@ Diet registers a few commands to help aid debugging and server management.
 
 ## Support
 
-Please report all bugs, issues, and feature requests to the [issue tracker](https://github.com/TheIllusiveC4/Diet/issues).
+Please report all bugs, issues, and feature requests to the [GitHub Issue Tracker](https://github.com/Igorhls/diet-vzn/issues).
 
 For non-technical support and questions, join the developer's [Discord](https://discord.gg/JWgrdwt).
 
