@@ -1470,6 +1470,10 @@
     {
       "id": "oceansdelight:bowl_of_guardian_soup",
       "required": false
+    },
+    {
+      "id": "undergarden:gloomgourd",
+      "required": false
     }
   ]
 }

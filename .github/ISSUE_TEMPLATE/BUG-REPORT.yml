@@ -34,7 +34,7 @@ body:
     id: neoforge-version
     attributes:
       label: NeoForge Version
-      description: Only Minecraft 1.21.1 is supported. Which version of NeoForge are you using?
+      description: Only Minecraft 1.21.1 and 26.1.2 are supported. Which version of NeoForge are you using?
       placeholder: |
         Example: 21.1.93
     validations:
@@ -45,7 +45,7 @@ body:
       label: Mod Version
       description: What version of the mod are you using?
       placeholder: |
-        Example: 1.0.2+1.21.1
+        Example: 1.0.3+1.21.1
     validations:
       required: true
   - type: textarea

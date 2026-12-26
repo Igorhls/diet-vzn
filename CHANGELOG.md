@@ -5,6 +5,13 @@ Changes in Diet VZN Edition, for Minecraft 1.21.1. The history of the original m
 
 Issue numbers refer to the original repository.
 
+## [1.0.3+1.21.1] - 2026.12.26
+### Added
+- Added food groups for maple syrup from Ecologics, which also makes its cookies, pies and other foods
+  made with it count as sugars
+### Fixed
+- Fixed the gloomgourd pie from The Undergarden not counting as vegetables
+
 ## [1.0.2+1.21.1] - 2026.12.26
 ### Added
 - Added a `showFoodTooltips` client option to turn off the diet groups in food tooltips
