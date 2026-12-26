@@ -1096,6 +1096,10 @@
       "required": false
     },
     {
+      "id": "thaumaturge:mana_bean",
+      "required": false
+    },
+    {
       "id": "thermal:bell_pepper",
       "required": false
     },

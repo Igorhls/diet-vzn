@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "thaumaturge:flux_taint",
+      "required": false
+    }
+  ]
+}

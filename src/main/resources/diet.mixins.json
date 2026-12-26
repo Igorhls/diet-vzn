@@ -5,6 +5,7 @@
   "mixins": [
     "DietMixinFoodData",
     "DietMixinFoodProperties",
+    "DietMixinLivingEntity",
     "DietMixinPlayer",
     "DietMixinServerPlayerGameMode"
   ],

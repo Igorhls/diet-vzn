@@ -93,6 +93,12 @@ public class DietConfig {
     public final SpectreConfigSpec.BooleanValue allowOvereating;
     public final SpectreConfigSpec.BooleanValue warnHarmfulEffects;
 
+    public final SpectreConfigSpec.IntValue taintDietLoss;
+    public final SpectreConfigSpec.IntValue taintGainPenalty;
+    public final SpectreConfigSpec.IntValue taintDurationReduction;
+    public final SpectreConfigSpec.IntValue balancedDietMinimum;
+    public final SpectreConfigSpec.ConfigValue<List<? extends String>> balancedDietGroups;
+
     public Server(SpectreConfigSpec.Builder builder) {
       deathPenaltyMin =
           builder.comment("The minimum percentage that diet groups can be reduced to upon death.")
@@ -149,6 +155,33 @@ public class DietConfig {
               "If enabled, players get a message when their diet starts to cause a harmful effect.")
           .translation(CONFIG_PREFIX + "warnHarmfulEffects")
           .define("warnHarmfulEffects", true);
+
+      taintDietLoss = builder.comment(
+              "The percentage that each diet group loses per minute under a taint effect." +
+                  "\nThe effects are in the diet:taint tag, by default Flux Taint from Thaumaturge.")
+          .translation(CONFIG_PREFIX + "taintDietLoss")
+          .defineInRange("taintDietLoss", 6, 0, 100);
+
+      taintGainPenalty = builder.comment(
+              "The percentage reduction in diet gains from food under a taint effect.")
+          .translation(CONFIG_PREFIX + "taintGainPenalty")
+          .defineInRange("taintGainPenalty", 50, 0, 100);
+
+      taintDurationReduction = builder.comment(
+              "The percentage reduction in the duration of taint effects with a balanced diet.")
+          .translation(CONFIG_PREFIX + "taintDurationReduction")
+          .defineInRange("taintDurationReduction", 50, 0, 100);
+
+      balancedDietMinimum = builder.comment(
+              "The minimum percentage of each group in balancedDietGroups for a balanced diet.")
+          .translation(CONFIG_PREFIX + "balancedDietMinimum")
+          .defineInRange("balancedDietMinimum", 50, 0, 100);
+
+      balancedDietGroups = builder.comment("The diet groups needed for a balanced diet.")
+          .translation(CONFIG_PREFIX + "balancedDietGroups")
+          .defineList("balancedDietGroups",
+              new ArrayList<>(List.of("fruits", "grains", "proteins", "vegetables")),
+              s -> s instanceof String);
     }
 
     private final Map<Item, Float> overrideMap = new HashMap<>();

@@ -55,5 +55,16 @@
   "gui.diet.config.allowOvereating.description": "Se ativado, comidas consumidas com a barra de fome cheia também aumentam os grupos alimentares.",
   "message.diet.harmful_effect": "Sua dieta está causando %s (%s)",
   "gui.diet.config.warnHarmfulEffects.name": "Avisar sobre efeitos nocivos",
-  "gui.diet.config.warnHarmfulEffects.description": "Se ativado, os jogadores recebem uma mensagem quando a dieta começa a causar um efeito nocivo."
+  "gui.diet.config.warnHarmfulEffects.description": "Se ativado, os jogadores recebem uma mensagem quando a dieta começa a causar um efeito nocivo.",
+  "message.diet.taint": "%s está prejudicando sua dieta",
+  "gui.diet.config.taintDietLoss.name": "Perda da dieta pelo Taint",
+  "gui.diet.config.taintDietLoss.description": "A porcentagem que cada grupo alimentar perde por minuto sob um efeito de Taint, como o Flux Taint do Thaumaturge.",
+  "gui.diet.config.taintGainPenalty.name": "Penalidade de ganho pelo Taint",
+  "gui.diet.config.taintGainPenalty.description": "A redução em porcentagem do ganho das comidas sob um efeito de Taint.",
+  "gui.diet.config.taintDurationReduction.name": "Resistência ao Taint com dieta equilibrada",
+  "gui.diet.config.taintDurationReduction.description": "A redução em porcentagem da duração dos efeitos de Taint com uma dieta equilibrada.",
+  "gui.diet.config.balancedDietMinimum.name": "Mínimo para uma dieta equilibrada",
+  "gui.diet.config.balancedDietMinimum.description": "A porcentagem mínima de cada grupo exigido para uma dieta equilibrada.",
+  "gui.diet.config.balancedDietGroups.name": "Grupos da dieta equilibrada",
+  "gui.diet.config.balancedDietGroups.description": "Os grupos alimentares exigidos para uma dieta equilibrada."
 }
