@@ -1931,6 +1931,10 @@
       "required": false
     },
     {
+      "id": "undergarden:raw_undergar_fillet",
+      "required": false
+    },
+    {
       "id": "wildernature:bison_meat",
       "required": false
     },

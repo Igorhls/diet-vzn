@@ -1022,6 +1022,10 @@
       "required": false
     },
     {
+      "id": "ecologics:maple_syrup_bottle",
+      "required": false
+    },
+    {
       "id": "farmersdelight:chocolate_pie_slice",
       "required": false
     },

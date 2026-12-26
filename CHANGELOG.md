@@ -7,6 +7,9 @@ Issue numbers refer to the original repository.
 
 ## [1.0.2+26.1.2] - 2026.12.26
 First version for Minecraft 26.1.2, with the same features as 1.0.2 for 1.21.1.
+### Added
+- Added food groups for undergar fillets and gloomgourds from The Undergarden, and maple syrup from
+  Ecologics
 ### Changed
 - Requires NeoForge 26.1.2 or later. SpectreLib is still bundled, now 0.21.0
 - The diet screen has its own background texture, because the game no longer has the one it used
