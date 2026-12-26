@@ -5,16 +5,22 @@ Changes in Diet VZN Edition. The history of the original mod is in the
 
 Issue numbers refer to the original repository.
 
-## [1.0.2+26.1.2] - 2026.12.26
-First version for Minecraft 26.1.2, with the same features as 1.0.2 for 1.21.1.
+## [1.0.3+26.1.2] - 2026.12.26
+First version for Minecraft 26.1.2, with the same features as 1.0.3 for 1.21.1.
 ### Added
-- Added food groups for undergar fillets and gloomgourds from The Undergarden, and maple syrup from
-  Ecologics
+- Added food groups for undergar fillets from The Undergarden
 ### Changed
 - Requires NeoForge 26.1.2 or later. SpectreLib is still bundled, now 0.21.0
 - The diet screen has its own background texture, because the game no longer has the one it used
 - Attributes lost their `generic.` prefix in the game, such as `minecraft:max_health`. Suites made for
   1.21.1 still work with the old names, and so do players from 1.21.1 worlds
+
+## [1.0.3+1.21.1] - 2026.12.26
+### Added
+- Added food groups for maple syrup from Ecologics, which also makes its cookies, pies and other foods
+  made with it count as sugars
+### Fixed
+- Fixed the gloomgourd pie from The Undergarden not counting as vegetables
 
 ## [1.0.2+1.21.1] - 2026.12.26
 ### Added
