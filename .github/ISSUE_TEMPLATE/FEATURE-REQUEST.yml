@@ -3,7 +3,7 @@ description: Make a suggestion for a new feature or improvements to existing one
 title: "[Feature]: "
 labels: ["type: enhancement", "status: triage"]
 assignees:
-  - TheIllusiveC4
+  - Igorhls
 body:
   - type: markdown
     attributes:

@@ -3,24 +3,12 @@ description: Create a report for bugs, crashes, and other unintended behavior
 title: "[Bug]: "
 labels: ["type: bug", "status: triage"]
 assignees:
-  - TheIllusiveC4
+  - Igorhls
 body:
   - type: markdown
     attributes:
       value: |
         Hello, and thanks for filling out this bug report. Please respond to the following questions to the best of your ability.
-  - type: dropdown
-    id: mc-version
-    attributes:
-      label: Minecraft Version
-      description: What version of Minecraft are you running? (Unlisted versions are unsupported)
-      options:
-        - 1.20.1
-        - 1.19.2
-        - 1.18.2
-        - 1.16.5
-    validations:
-      required: true
   - type: textarea
     id: what-happened
     attributes:
@@ -42,40 +30,22 @@ body:
         ...
     validations:
       required: true
-  - type: dropdown
-    id: loader
+  - type: input
+    id: neoforge-version
     attributes:
-      label: Loader
-      description: Are you using Fabric, Forge, or Quilt?
-      options:
-        - Fabric
-        - Forge
-        - Quilt
+      label: NeoForge Version
+      description: Only Minecraft 1.21.1 is supported. Which version of NeoForge are you using?
+      placeholder: |
+        Example: 21.1.93
     validations:
       required: true
-  - type: input
-    id: loader-version
-    attributes:
-      label: Loader Version
-      description: Which version of the above loader are you using?
-      placeholder: |
-        Example: Forge - 37.0.65 or Fabric - 0.7.4
-    validations:
-      required: true
-  - type: input
-    id: modloader-api-version
-    attributes:
-      label: API Version
-      description: Which API version of the above loader are you using? (Fabric API on Fabric, QSL/QFAPI on Quilt, N/A on Forge)
-      placeholder: |
-        Example: Fabric API 0.40.1
   - type: input
     id: mod-version
     attributes:
       label: Mod Version
       description: What version of the mod are you using?
       placeholder: |
-        Example: Diet 2.0.0-beta+1.19.2
+        Example: 3.0.1+1.21.1
     validations:
       required: true
   - type: textarea

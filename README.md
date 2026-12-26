@@ -1,82 +1,67 @@
-# Diet VZN Edition (NeoForge 1.21.1)
-[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg?&style=flat-square)](https://www.gnu.org/licenses/lgpl-3.0)
-[![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-orange.svg?style=flat-square)](https://neoforged.net/)
+# Diet VZN Edition
 
-**Diet VZN Edition** is a continuation and port of Diet for **NeoForge 1.21.1**, maintained by **Vyzon_775** (originally created by Illusive Soulworks).
+<img src="src/main/resources/diet_icon.png" alt="Diet VZN Edition logo" width="128" align="right">
 
-Diet is a mod that facilitates the creation and management of dietary food groups in Minecraft. Diet
-comes with a default configuration that creates five classical food groups (fruits, grains, vegetables,
-proteins, and sugars). The mod is highly configurable; users and modpack developers can define their
-own food groups, classifications, and diet effects.
+[![CurseForge](https://img.shields.io/badge/CurseForge-Diet%20VZN%20Edition-f16436?style=flat-square)](https://www.curseforge.com/minecraft/mc-mods/diet-vzn-edition)
+[![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)](https://www.minecraft.net/)
+[![NeoForge](https://img.shields.io/badge/NeoForge-21.1-d7742f?style=flat-square)](https://neoforged.net/)
+[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue?style=flat-square)](LICENSE)
 
-The official [SpectreLib](https://github.com/illusivesoulworks/spectrelib) is bundled in the jar, so
-there is nothing else to install. It is fine to have SpectreLib installed separately as well.
+Diet VZN Edition is an unofficial port of [Diet](https://www.curseforge.com/minecraft/mc-mods/diet) to
+NeoForge 1.21.1, maintained by Vyzon_775. The original mod was created by Illusive Soulworks.
 
-## Features
+It sorts food into groups and tracks how much of each one you eat. A balanced diet gives you bonuses,
+and too much sugar has a cost.
 
-### Food Groups
+## Installation
 
-![](https://i.ibb.co/BLYDcbT/diet-screen.png)
+1. Install NeoForge for Minecraft 1.21.1.
+2. Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/diet-vzn-edition/files/all).
+3. Put the jar in the `mods` folder, on both the client and the server.
 
-Food groups are custom dietary groups that represent the types of food that you have eaten. Each
-group has a value ranging between 0% and 100% depending on how much of that particular category that
-a player has eaten. These values increase depending on what types of food a player eats and every
-group gradually decays when the player uses up their hunger bar.
+[SpectreLib](https://github.com/illusivesoulworks/spectrelib) is bundled, so there is nothing else to
+install. Having it installed separately is fine too.
 
-By default, Diet comes with five classical food groups: Fruits, Grains, Proteins, Vegetables, and
-Sugars.
+This mod uses the same mod ID as the original Diet, so do not install both.
 
-Food groups are defined by JSON files in datapacks, at `data/<namespace>/diet/groups/<name>.json`,
-and the items in each group come from the item tag `diet:<name>`. Configurable options include:
-- Item Icon
-- Hexcode Color
-- Ordering
-- Default Value
-- Gain Multiplier
-- Decay Multiplier
+## How it works
 
-Please refer to the [wiki](https://github.com/TheIllusiveC4/Diet/wiki) for more detailed
-information.
+![Diet screen](https://i.ibb.co/BLYDcbT/diet-screen.png)
 
-### Dietary Effects
+There are five food groups by default: fruits, grains, proteins, vegetables and sugars. Each one goes
+from 0% to 100%. Eating fills the groups that the food belongs to, and they decay as you use up your
+hunger bar.
 
-![](https://i.ibb.co/7vmZfpD/diet-effects.png)
+Open the diet screen with the button in your inventory. There is also a key binding for it, which has
+no key assigned by default.
 
-Dietary effects are custom rewards or penalties applied to players based on certain, configurable
-food group values. These effects are part of a diet suite, configured by JSON files in datapacks at
-`data/<namespace>/diet/suites/<name>.json`.
+![Diet effects](https://i.ibb.co/7vmZfpD/diet-effects.png)
 
-Possible effects can include any registered potion effect, vanilla and modded, as
-well as modifying attributes directly (i.e. increasing maximum health by an arbitrary value).
-The conditions for these effects are highly configurable, including checking specific values,
-checking only subsets of groups, applying effects cumulatively for each matching test, and much
-more.
+Depending on the value of each group, you receive attribute changes or status effects. Hover over the
+inventory button to see the ones that are active.
 
-Please refer to the [wiki](https://github.com/TheIllusiveC4/Diet/wiki) for more detailed
-information.
+## Customization
 
-### Customization
-
-The defaults are the ones from the original Diet. Everything below can be changed by a datapack or
-config, without touching the mod:
+The defaults are the ones from the original Diet. Everything below can be changed with a datapack or
+the config files:
 
 | What | Where |
 | --- | --- |
 | Which foods belong to a group | item tag `data/diet/tags/item/<group>.json` |
-| Gain, decay, color, icon and order of a group | `data/<namespace>/diet/groups/<group>.json` |
+| Gain, decay, color, icon, order and default value of a group | `data/<namespace>/diet/groups/<group>.json` |
 | Active groups and their effects | `data/<namespace>/diet/suites/builtin.json` |
-| Death penalty, group penalties, food overrides | `diet-server.toml` |
+| Death penalty, group penalties and food overrides | `diet-server.toml` |
 | Inventory button and text color | `diet-client.toml` |
 
-Files in your own namespace are merged with the defaults, so only the values you want to change are
-needed. For example, this makes fruits fill twice as fast:
+Files in your own namespace are merged with the defaults, so you only need the values you want to
+change. This makes fruits fill twice as fast:
 
 `data/mypack/diet/groups/fruits.json`
 ```json
 { "gain_multiplier": 2.0 }
 ```
 
-To add a group, create its JSON file and item tag, then list it in a suite:
+To add a group, create its JSON file and item tag, then list it in the suite:
 
 `data/mypack/diet/suites/builtin.json`
 ```json
@@ -85,182 +70,65 @@ To add a group, create its JSON file and item tag, then list it in a suite:
 
 Use `"replace": true` in a suite to discard the default groups and effects instead of adding to them.
 
-### Commands
+Foods without a group get one from their recipe ingredients. Adding a food to a group tag turns that
+off for the food, so tag it with every group it should have.
 
-Diet registers a few commands to help aid debugging and server management.
+The [wiki of the original mod](https://github.com/illusivesoulworks/diet/wiki) has more details about
+groups and effects.
 
-- `/diet`
-    - `get <player> <group>`
-    - `set <player> <group> <value>`
-    - `add <player> <group> <value>`
-    - `subtract <player> <group> <value>`
-    - `reset <player>`
-    - `pause <player>`
-    - `resume <player>`
-    - `export <filter> <argument>`
+## Commands
 
-## Downloads
-- [Diet on CurseForge](https://www.curseforge.com/minecraft/mc-mods/diet/files)
+All commands require operator permissions.
+
+| Command | Description |
+| --- | --- |
+| `/diet get <player> <group>` | Shows the value of a group |
+| `/diet set <player> <group> <value>` | Sets a group, from `0.0` to `1.0` |
+| `/diet add <player> <group> <value>` | Increases a group |
+| `/diet subtract <player> <group> <value>` | Decreases a group |
+| `/diet reset <player>` | Resets all groups to their default values |
+| `/diet pause <player>` | Pauses diet tracking |
+| `/diet resume <player>` | Resumes diet tracking |
+| `/diet clear <player>` | Removes the attribute changes applied by the mod |
+| `/diet export` | Writes the groups of every item to `logs/diet.csv` |
+
+`/diet export` also accepts `group <group>`, `mod_id <mod>`, `uncategorized` and `trails`.
+
+## Supported mods
+
+Besides vanilla, the default groups include foods from these mods available for NeoForge 1.21.1:
+
+Abnormals Delight, Aquaculture 2, Ars Nouveau, Artifacts, Atmospheric, Autumnity, Buzzier Bees,
+Corn Delight, Create, Create Confectionery, Create Crafts & Additions, Cultural Delights, Cyclic,
+Ecologics, Ender's Delight, Environmental, EvilCraft, Farmer's Delight, Forbidden and Arcanus,
+Forestry: Community Edition, Gilded Ingot, Integrated Dynamics, Mowzie's Mobs, Neapolitan,
+Pam's HarvestCraft 2 (Crops, Food Core, Food Extended and Trees), PneumaticCraft: Repressurized,
+Project: Vibrant Journeys, Quark, Silent Gear, Supplementaries, The Undergarden, Upgrade Aquatic and
+Wyrmroost.
+
+Most of this list comes from the original Diet, so a food added recently by one of these mods may be
+missing. Other mods work too when their foods use the common `c:` tags or are crafted from foods that
+already have a group. If something is missing, please open an issue.
+
+## Building
+
+Requires JDK 21.
+
+```
+./gradlew build
+```
+
+The jar is created in `build/libs`.
 
 ## Support
 
-Please report all bugs, issues, and feature requests to the [GitHub Issue Tracker](https://github.com/Igorhls/diet-vzn/issues).
+Report bugs and suggestions on the [issue tracker](https://github.com/Igorhls/diet-vzn/issues). Please
+do not report problems with this port to the author of the original mod.
 
-For non-technical support and questions, join the developer's [Discord](https://discord.gg/JWgrdwt).
+## Credits and license
 
-## License
+- Original mod: [Illusive Soulworks](https://github.com/illusivesoulworks/diet), who you can support on
+  [Ko-fi](https://ko-fi.com/C0C1NL4O)
+- 1.21.1 port: Vyzon_775
 
-All source code and assets are licensed under LGPL 3.0.
-
-## Donations
-
-Donations to the developer can be sent through [Ko-fi](https://ko-fi.com/C0C1NL4O).
-
-## Affiliates
-
-[![BisectHosting](https://i.ibb.co/1G4QPdc/bh-illusive.png)](https://bisecthosting.com/illusive)
-
-## Five Food Groups - Supported Mods
-- [Abnormals Delight](https://www.curseforge.com/minecraft/mc-mods/abnormals-delight)
-- [Abundance](https://www.curseforge.com/minecraft/mc-mods/abundance)
-- [Advent of Ascension (Nevermine)](https://www.curseforge.com/minecraft/mc-mods/advent-of-ascension-nevermine)
-- [akkamaddi's Ashenwheat](https://www.curseforge.com/minecraft/mc-mods/akkamaddis-ashenwheat)
-- [Alex's Delight](https://www.curseforge.com/minecraft/mc-mods/alexs-delight)
-- [Alex's Mobs](https://www.curseforge.com/minecraft/mc-mods/alexs-mobs)
-- [Animalium](https://www.curseforge.com/minecraft/mc-mods/animalium)
-- [Aquaculture 2](https://www.curseforge.com/minecraft/mc-mods/aquaculture)
-- [Ars Nouveau](https://www.curseforge.com/minecraft/mc-mods/ars-nouveau)
-- [Artifacts](https://www.curseforge.com/minecraft/mc-mods/artifacts)
-- [Atmospheric](https://www.curseforge.com/minecraft/mc-mods/atmospheric)
-- [Atum 2: Return to the Sands](https://www.curseforge.com/minecraft/mc-mods/atum)
-- [Autumnity](https://www.curseforge.com/minecraft/mc-mods/autumnity)
-- [Bayou Blues](https://www.curseforge.com/minecraft/mc-mods/bayou-blues)
-- [BetterDefaultBiomes](https://www.curseforge.com/minecraft/mc-mods/better-default-biomes)
-- [Berry Good](https://www.curseforge.com/minecraft/mc-mods/berry-good)
-- [Bettas](https://www.curseforge.com/minecraft/mc-mods/bettas)
-- [Better Animals Plus](https://www.curseforge.com/minecraft/mc-mods/betteranimalsplus)
-- [Better End (Forge)](https://www.curseforge.com/minecraft/mc-mods/betterend-forge-port)
-- [Bloom and Gloom](https://www.curseforge.com/minecraft/mc-mods/bloom-and-gloom)
-- [Blue Skies](https://www.curseforge.com/minecraft/mc-mods/blue-skies)
-- [Blueberry](https://www.curseforge.com/minecraft/mc-mods/blueberry)
-- [Butcher's Delight](https://www.curseforge.com/minecraft/mc-mods/butchers-delight)
-- [Buzzier Bees](https://www.curseforge.com/minecraft/mc-mods/buzzier-bees)
-- [Caves and Cliffs Backport](https://www.curseforge.com/minecraft/mc-mods/caves-and-cliffs-backport)
-- [Caves and Cliffs Mod](https://www.curseforge.com/minecraft/mc-mods/caves-and-cliffs-mod)
-- [Charcoal Pit](https://www.curseforge.com/minecraft/mc-mods/charcoal-pit)
-- [Combustive Fishing](https://www.curseforge.com/minecraft/mc-mods/combustive-fishing)
-- [Comfortable Nether](https://www.curseforge.com/minecraft/mc-mods/comfortable-nether)
-- [Conjurer's Cookbook](https://www.curseforge.com/minecraft/mc-mods/conjurers-cookbook)
-- [Corn Delight](https://www.curseforge.com/minecraft/mc-mods/corn-delight)
-- [Cookielicious](https://www.curseforge.com/minecraft/mc-mods/cookielicious)
-- [Cultural Delights](https://www.curseforge.com/minecraft/mc-mods/cultural-delights)
-- [Create](https://www.curseforge.com/minecraft/mc-mods/create)
-- [Create Confectionary](https://www.curseforge.com/minecraft/mc-mods/create-confectionery)
-- [Create Crafts & Additions](https://www.curseforge.com/minecraft/mc-mods/createaddition)
-- [Creatures and Beasts](https://www.curseforge.com/minecraft/mc-mods/creatures-and-beasts)
-- [Crock Pot](https://www.curseforge.com/minecraft/mc-mods/crock-pot)
-- [Croptopia](https://www.curseforge.com/minecraft/mc-mods/croptopia-fabric)
-- [Cyclic](https://www.curseforge.com/minecraft/mc-mods/cyclic)
-- [Delicate and Dainty](https://www.curseforge.com/minecraft/mc-mods/delicate-and-dainty)
-- [Drop the Meat](https://www.curseforge.com/minecraft/mc-mods/drop-the-meat)
-- [Druidcraft](https://www.curseforge.com/minecraft/mc-mods/druidcraft)
-- [Ecologics](https://www.curseforge.com/minecraft/mc-mods/ecologics)
-- [Edible Bugs](https://www.curseforge.com/minecraft/mc-mods/edible-bugs)
-- [Eidolon](https://www.curseforge.com/minecraft/mc-mods/eidolon)
-- [Endergetic Expansion](https://www.curseforge.com/minecraft/mc-mods/endergetic)
-- [Endless Oceans: Adventures](https://www.curseforge.com/minecraft/mc-mods/endless-ocean-adventures)
-- [Enhanced Mushrooms](https://www.curseforge.com/minecraft/mc-mods/enhanced-mushrooms)
-- [Environmental](https://www.curseforge.com/minecraft/mc-mods/environmental)
-- [EvilCraft](https://www.curseforge.com/minecraft/mc-mods/evilcraft)
-- [Exotic Birds](https://www.curseforge.com/minecraft/mc-mods/exotic-birds)
-- [Extended Caves](https://www.curseforge.com/minecraft/mc-mods/extended-caves)
-- [Extra Food Recipes](https://www.curseforge.com/minecraft/mc-mods/extra-food-recipes)
-- [Extra Foods](https://www.curseforge.com/minecraft/mc-mods/extra-foods)
-- [Fantasy Mounts](https://www.curseforge.com/minecraft/mc-mods/fantasy-mounts)
-- [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight)
-- [Fins and Tails](https://www.curseforge.com/minecraft/mc-mods/fins-and-tails)
-- [Fluffy's Farming](https://www.curseforge.com/minecraft/mc-mods/fluffys-farming)
-- [Food Expansion: Reimagined](https://www.curseforge.com/minecraft/mc-mods/food-expansion-reimagined)
-- [ForageCraft](https://www.curseforge.com/minecraft/mc-mods/foragecraft)
-- [Forbidden and Arcanus](https://www.curseforge.com/minecraft/mc-mods/forbidden-arcanus)
-- [Frozen Up](https://www.curseforge.com/minecraft/mc-mods/frozen-up)
-- [Fruit Trees](https://www.curseforge.com/minecraft/mc-mods/fruit-trees)
-- [Fruitful](https://www.curseforge.com/minecraft/mc-mods/fruitful)
-- [Gaia Dimension](https://www.curseforge.com/minecraft/mc-mods/gaia-dimension)
-- [Gilded Ingot](https://www.curseforge.com/minecraft/mc-mods/gilded-ingot)
-- [Ginger's Drinks+](https://www.curseforge.com/minecraft/mc-mods/gingerkes-drinks-mod)
-- [Glow Bats](https://www.curseforge.com/minecraft/mc-mods/glow-bats)
-- [Golden Beetroot Mod](https://www.curseforge.com/minecraft/mc-mods/golden-beetroot-mod)
-- [Good Night's Sleep](https://www.curseforge.com/minecraft/mc-mods/good-nights-sleep)
-- [Greek Fantasy](https://www.curseforge.com/minecraft/mc-mods/greek-fantasy)
-- [Habitat](https://www.curseforge.com/minecraft/mc-mods/habitat)
-- [Ice and Fire: Dragons](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)
-- [Immersive Cooking](https://www.curseforge.com/minecraft/mc-mods/immersive-cooking)
-- [Improved Berries](https://www.curseforge.com/minecraft/mc-mods/improved-berries)
-- [Infernal Expansion](https://www.curseforge.com/minecraft/mc-mods/infernal-expansion)
-- [Inspirations](https://www.curseforge.com/minecraft/mc-mods/inspirations)
-- [Integrated Dynamics](https://www.curseforge.com/minecraft/mc-mods/integrated-dynamics)
-- [Kray's Magic Candles](https://www.curseforge.com/minecraft/mc-mods/krays-magic-candles)
-- [Meet Your Fight](https://www.curseforge.com/minecraft/mc-mods/meet-your-fight)
-- [Modest Roses](https://www.curseforge.com/minecraft/mc-mods/modest-roses)
-- [Mowzie's Mobs](https://www.curseforge.com/minecraft/mc-mods/mowzies-mobs)
-- [Mystical World](https://www.curseforge.com/minecraft/mc-mods/mystical-world)
-- [Neapolitan](https://www.curseforge.com/minecraft/mc-mods/neapolitan)
-- [Nef's Medieval decoration](https://www.curseforge.com/minecraft/mc-mods/neoelfeos-medieval-pub-decoration)
-- [Nether Soups Mod](https://www.curseforge.com/minecraft/mc-mods/nether-soups-mod)
-- [Nether's Delight](https://www.curseforge.com/minecraft/mc-mods/nethers-delight)
-- [Nourished End](https://www.curseforge.com/minecraft/mc-mods/nourished-end)
-- [Nourished Nether](https://www.curseforge.com/minecraft/mc-mods/nourished-nether)
-- [Odd Water Mobs](https://www.curseforge.com/minecraft/mc-mods/odd-water-mobs)
-- [Oh The Biomes You'll Go](https://www.curseforge.com/minecraft/mc-mods/oh-the-biomes-youll-go)
-- [Omni](https://www.curseforge.com/minecraft/mc-mods/omni)
-- [Pam's HarvestCraft 2: Crops](https://www.curseforge.com/minecraft/mc-mods/pams-harvestcraft-2-crops)
-- [Pam's HarvestCraft 2: Food Core](https://www.curseforge.com/minecraft/mc-mods/pams-harvestcraft-2-food-core)
-- [Pam's HarvestCraft 2: Food Extended](https://www.curseforge.com/minecraft/mc-mods/pams-harvestcraft-2-food-extended)
-- [Pam's HarvestCraft 2: Trees](https://www.curseforge.com/minecraft/mc-mods/pams-harvestcraft-2-trees)
-- [Pandoras Creatures](https://www.curseforge.com/minecraft/mc-mods/pandoras-creatures)
-- [Peculiars](https://www.curseforge.com/minecraft/mc-mods/peculiars)
-- [Pickle Tweaks](https://www.curseforge.com/minecraft/mc-mods/pickle-tweaks)
-- [PneumaticCraft: Repressurized](https://www.curseforge.com/minecraft/mc-mods/pneumaticcraft-repressurized)
-- [Project: Vibrant Journeys](https://www.curseforge.com/minecraft/mc-mods/project-vibrant-journeys)
-- [Project Rankine](https://www.curseforge.com/minecraft/mc-mods/project-rankine)
-- [Pumpkin Spice Everything](https://www.curseforge.com/minecraft/mc-mods/pumpkin-spice-everything)
-- [Quark](https://www.curseforge.com/minecraft/mc-mods/quark)
-- [Rats](https://www.curseforge.com/minecraft/mc-mods/rats)
-- [Resourceful Bees](https://www.curseforge.com/minecraft/mc-mods/resourceful-bees)
-- [Roots Classic](https://www.curseforge.com/minecraft/mc-mods/roots-classic)
-- [Seasonals](https://www.curseforge.com/minecraft/mc-mods/seasonals)
-- [Shulkered](https://www.curseforge.com/minecraft/mc-mods/shulkered)
-- [Silent Gear](https://www.curseforge.com/minecraft/mc-mods/silent-gear)
-- [Silent's Gems (Experimental)](https://www.curseforge.com/minecraft/mc-mods/silents-gems-experimental)
-- [Silent's Mechanisms](https://www.curseforge.com/minecraft/mc-mods/silents-mechanisms)
-- [Simple Corn](https://www.curseforge.com/minecraft/mc-mods/simple-corn)
-- [Simple Delights](https://www.curseforge.com/minecraft/mc-mods/simple-delights)
-- [Simple Farming](https://www.curseforge.com/minecraft/mc-mods/simple-farming)
-- [Simply Tea](https://www.curseforge.com/minecraft/mc-mods/simply-tea)
-- [Supplementaries](https://www.curseforge.com/minecraft/mc-mods/supplementaries)
-- [SurvivalPlus](https://www.curseforge.com/minecraft/mc-mods/survivalplus)
-- [Tea Kettle](https://www.curseforge.com/minecraft/mc-mods/tea-kettle)
-- [Terra Incognita](https://www.curseforge.com/minecraft/mc-mods/terraincognita)
-- [The Bumblezone](https://www.curseforge.com/minecraft/mc-mods/the-bumblezone-forge)
-- [The Outer End](https://www.curseforge.com/minecraft/mc-mods/the-outer-end)
-- [The Undergarden](https://www.curseforge.com/minecraft/mc-mods/the-undergarden)
-- [Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)
-- [Trick'O Creeps](https://www.curseforge.com/minecraft/mc-mods/tricko-creeps)
-- [Turkish Meals](https://www.curseforge.com/minecraft/mc-mods/turkish-meals)
-- [Turtlemancy](https://www.curseforge.com/minecraft/mc-mods/turtlemancy)
-- [Trail Mix](https://www.curseforge.com/minecraft/mc-mods/trail-mix)
-- [Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest)
-- [Unique Crops](https://www.curseforge.com/minecraft/mc-mods/unique-crops)
-- [Untitled Duck Mod](https://www.curseforge.com/minecraft/mc-mods/untitled-duck-mod-forge)
-- [Upgrade Aquatic](https://www.curseforge.com/minecraft/mc-mods/upgrade-aquatic)
-- [VanillaFoodPantry Mod](https://www.curseforge.com/minecraft/mc-mods/vanillafoodpantry-mod)
-- [VanillaTweaks](https://www.curseforge.com/minecraft/mc-mods/vanillatweaks)
-- [Vanilla Cookbook](https://www.curseforge.com/minecraft/mc-mods/vanilla-cookbook)
-- [Water Source](https://www.curseforge.com/minecraft/mc-mods/water-source)
-- [Wyrmroost](https://www.curseforge.com/minecraft/mc-mods/wyrmroost)
-- [XercaMod](https://www.curseforge.com/minecraft/mc-mods/xercamod)
-- ...and more!
-
-Please request support by opening an issue on the [issue tracker](https://github.com/TheIllusiveC4/Diet/issues)
-or opening a pull request to contribute directly.
+Licensed under the [LGPL 3.0 or later](LICENSE).

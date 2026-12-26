@@ -3,7 +3,7 @@ description: Make a suggestion for the default five food groups, including new m
 title: "[Five Food Groups]: "
 labels: ["type: foodgroups", "status: triage"]
 assignees:
-  - TheIllusiveC4
+  - Igorhls
 body:
   - type: markdown
     attributes:
