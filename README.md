@@ -9,10 +9,8 @@ comes with a default configuration that creates five classical food groups (frui
 proteins, and sugars). The mod is highly configurable; users and modpack developers can define their
 own food groups, classifications, and diet effects.
 
-> **Note on NeoForge 1.21.1 Port**:
-> - Updated and maintained by **Vyzon_775**.
-> - **SpectreLib** source code is directly embedded into this mod, generating a single self-contained JAR file with zero external library dependencies required!
-> - Native support for Vanilla food items, Forestry fruits & honeys, and modern NeoForge item tags (`#c:fruits`, `#c:berries`, etc.).
+The official [SpectreLib](https://github.com/illusivesoulworks/spectrelib) is bundled in the jar, so
+there is nothing else to install. It is fine to have SpectreLib installed separately as well.
 
 ## Features
 
@@ -28,9 +26,8 @@ group gradually decays when the player uses up their hunger bar.
 By default, Diet comes with five classical food groups: Fruits, Grains, Proteins, Vegetables, and
 Sugars.
 
-By editing the `diet-groups.toml` configuration file in the world save's `serverconfig` folder,
-users and modpack developers can create their own custom food groups. Configurable options include:
-- Name
+Food groups are defined by JSON files in datapacks, at `data/<namespace>/diet/groups/<name>.json`,
+and the items in each group come from the item tag `diet:<name>`. Configurable options include:
 - Item Icon
 - Hexcode Color
 - Ordering
@@ -46,8 +43,8 @@ information.
 ![](https://i.ibb.co/7vmZfpD/diet-effects.png)
 
 Dietary effects are custom rewards or penalties applied to players based on certain, configurable
-food group values. These effects can be configured through the `diet-effects.toml` file in the world
-save's `serverconfig` folder.
+food group values. These effects are part of a diet suite, configured by JSON files in datapacks at
+`data/<namespace>/diet/suites/<name>.json`.
 
 Possible effects can include any registered potion effect, vanilla and modded, as
 well as modifying attributes directly (i.e. increasing maximum health by an arbitrary value).
@@ -57,6 +54,36 @@ more.
 
 Please refer to the [wiki](https://github.com/TheIllusiveC4/Diet/wiki) for more detailed
 information.
+
+### Customization
+
+The defaults are the ones from the original Diet. Everything below can be changed by a datapack or
+config, without touching the mod:
+
+| What | Where |
+| --- | --- |
+| Which foods belong to a group | item tag `data/diet/tags/item/<group>.json` |
+| Gain, decay, color, icon and order of a group | `data/<namespace>/diet/groups/<group>.json` |
+| Active groups and their effects | `data/<namespace>/diet/suites/builtin.json` |
+| Death penalty, group penalties, food overrides | `diet-server.toml` |
+| Inventory button and text color | `diet-client.toml` |
+
+Files in your own namespace are merged with the defaults, so only the values you want to change are
+needed. For example, this makes fruits fill twice as fast:
+
+`data/mypack/diet/groups/fruits.json`
+```json
+{ "gain_multiplier": 2.0 }
+```
+
+To add a group, create its JSON file and item tag, then list it in a suite:
+
+`data/mypack/diet/suites/builtin.json`
+```json
+{ "groups": ["dairy"] }
+```
+
+Use `"replace": true` in a suite to discard the default groups and effects instead of adding to them.
 
 ### Commands
 
