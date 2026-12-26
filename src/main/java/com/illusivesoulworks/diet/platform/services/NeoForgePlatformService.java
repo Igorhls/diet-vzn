@@ -19,7 +19,8 @@ package com.illusivesoulworks.diet.platform.services;
 
 import java.nio.file.Path;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 
 public class NeoForgePlatformService implements IPlatformService {
   @Override
@@ -34,11 +35,11 @@ public class NeoForgePlatformService implements IPlatformService {
 
   @Override
   public boolean isDevelopmentEnvironment() {
-    return !FMLLoader.isProduction();
+    return !FMLEnvironment.isProduction();
   }
 
   @Override
   public Path getGameDir() {
-    return FMLLoader.getGamePath();
+    return FMLPaths.GAMEDIR.get();
   }
 }

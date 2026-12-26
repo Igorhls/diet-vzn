@@ -34,12 +34,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -47,19 +45,16 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class DietClientEvents {
-  private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(BuiltInRegistries.ITEM.key(), ResourceLocation.fromNamespaceAndPath("diet", "special_food"));
+  private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("diet", "special_food"));
   private static final DecimalFormat DECIMALFORMAT = Util.make(new DecimalFormat("#.#"), num -> num.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT)));
-  private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("diet", "textures/gui/icons.png");
-  public static List<Component> tooltip = null;
-  public static int tooltipX = 0;
-  public static int tooltipY = 0;
+  private static final Identifier ICONS = Identifier.fromNamespaceAndPath("diet", "textures/gui/icons.png");
 
   public static void tick() {
     Minecraft mc = Minecraft.getInstance();
@@ -75,13 +70,6 @@ public class DietClientEvents {
       return new DynamicButton(containerScreen, ClientServices.INSTANCE.getGuiLeft(containerScreen) + DietConfig.CLIENT.buttonX.get(), containerScreen.height / 2 + DietConfig.CLIENT.buttonY.get(), 20, 18, 0, 0, 19, ICONS, button -> Minecraft.getInstance().setScreen(new DietScreen(true)));
     }
     return null;
-  }
-
-  public static void renderEffectsTooltip(Screen screen, GuiGraphics guiGraphics) {
-    if (tooltip != null && screen != null) {
-      guiGraphics.renderTooltip(Minecraft.getInstance().font, tooltip, Optional.empty(), tooltipX, tooltipY);
-      tooltip = null;
-    }
   }
 
   public static void renderItemTooltip(Player player, ItemStack stack, List<Component> tooltips) {

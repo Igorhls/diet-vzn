@@ -68,10 +68,9 @@ public class DietMixinFoodData implements PlayerSensitive {
   }
 
   @ModifyVariable(
-      at = @At(
-          value = "INVOKE_ASSIGN",
-          target = "net/minecraft/world/level/GameRules.getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"),
-      method = "tick(Lnet/minecraft/world/entity/player/Player;)V")
+      at = @At("STORE"),
+      ordinal = 0,
+      method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V")
   public boolean diet$tick(boolean flag) {
     return this.diet_player != null ? DietRegeneration.hasRegen(this.diet_player, flag) : flag;
   }

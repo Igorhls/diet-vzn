@@ -18,7 +18,7 @@
 package com.illusivesoulworks.diet.api.type;
 
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface IDietEffect {
 
@@ -28,5 +28,5 @@ public interface IDietEffect {
 
   List<IDietStatusEffect> getStatusEffects();
 
-  ResourceLocation getId();
+  Identifier getId();
 }

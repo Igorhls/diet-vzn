@@ -51,9 +51,9 @@ public final class DietSuite implements IDietSuite {
     Set<String> set = new HashSet<>();
     CompoundTag groups = (CompoundTag) tag.get("Groups");
     if (groups != null) {
-      set.addAll(groups.getAllKeys());
+      set.addAll(groups.keySet());
     }
-    return new DietSuite(tag.getString("Name"), set, new ArrayList<>());
+    return new DietSuite(tag.getStringOr("Name", ""), set, new ArrayList<>());
   }
 
   @Override

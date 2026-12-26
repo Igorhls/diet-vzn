@@ -19,8 +19,6 @@ package com.illusivesoulworks.diet.common.data.group;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -37,26 +35,26 @@ import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nonnull;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-public class DietGroups extends SimpleJsonResourceReloadListener {
+public class DietGroups extends SimpleJsonResourceReloadListener<JsonElement> {
 
-  private static final Gson GSON =
-      (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
   public static final DietGroups SERVER = Services.CAPABILITY.getGroupsListener();
   public static final DietGroups CLIENT = Services.CAPABILITY.getGroupsListener();
 
   private Map<String, IDietGroup> groups = new HashMap<>();
 
   public DietGroups() {
-    super(GSON, "diet/groups");
+    super(ExtraCodecs.JSON, FileToIdConverter.json("diet/groups"));
   }
 
   public static Set<IDietGroup> getGroups(Level level) {
@@ -89,7 +87,7 @@ public class DietGroups extends SimpleJsonResourceReloadListener {
   public void load(CompoundTag tag) {
     Map<String, IDietGroup> loaded = new HashMap<>();
 
-    for (String key : tag.getAllKeys()) {
+    for (String key : tag.keySet()) {
       loaded.put(key, DietGroup.load((CompoundTag) Objects.requireNonNull(tag.get(key))));
     }
     this.groups = loaded;
@@ -110,13 +108,13 @@ public class DietGroups extends SimpleJsonResourceReloadListener {
   }
 
   @Override
-  protected void apply(@Nonnull Map<ResourceLocation, JsonElement> object,
+  protected void apply(@Nonnull Map<Identifier, JsonElement> object,
                        @Nonnull ResourceManager resourceManager,
                        @Nonnull ProfilerFiller profilerFiller) {
     Map<String, DietGroup.Builder> map = new HashMap<>();
 
-    for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
-      ResourceLocation resourcelocation = entry.getKey();
+    for (Map.Entry<Identifier, JsonElement> entry : object.entrySet()) {
+      Identifier resourcelocation = entry.getKey();
 
       if (resourcelocation.getNamespace().equals(DietConstants.MOD_ID)) {
 
@@ -129,8 +127,8 @@ public class DietGroups extends SimpleJsonResourceReloadListener {
       }
     }
 
-    for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
-      ResourceLocation resourcelocation = entry.getKey();
+    for (Map.Entry<Identifier, JsonElement> entry : object.entrySet()) {
+      Identifier resourcelocation = entry.getKey();
 
       if (resourcelocation.getPath().startsWith("_") ||
           resourcelocation.getNamespace().equals(DietConstants.MOD_ID)) {
@@ -153,7 +151,7 @@ public class DietGroups extends SimpleJsonResourceReloadListener {
 
     if (topElement.has("icon")) {
       String icon = GsonHelper.getAsString(topElement, "icon");
-      Services.REGISTRY.getItem(ResourceLocation.parse(icon)).ifPresent(builder::icon);
+      Services.REGISTRY.getItem(Identifier.parse(icon)).ifPresent(builder::icon);
     }
 
     if (topElement.has("color")) {

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 public class DietNeoForgeClient {
 
-  @EventBusSubscriber(modid = DietConstants.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
+  @EventBusSubscriber(modid = DietConstants.MOD_ID, value = Dist.CLIENT)
   public static class GameBusEvents {
 
     @SubscribeEvent
@@ -34,22 +34,18 @@ public class DietNeoForgeClient {
     }
 
     @SubscribeEvent
-    public static void onScreenRender(ScreenEvent.Render.Post event) {
-      DietClientEvents.renderEffectsTooltip(event.getScreen(), event.getGuiGraphics());
-    }
-
-    @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
       DietClientEvents.renderItemTooltip(event.getEntity(), event.getItemStack(),
           event.getToolTip());
     }
   }
 
-  @EventBusSubscriber(modid = DietConstants.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+  @EventBusSubscriber(modid = DietConstants.MOD_ID, value = Dist.CLIENT)
   public static class ModBusEvents {
 
     @SubscribeEvent
     public static void onKeyRegister(RegisterKeyMappingsEvent event) {
+      event.registerCategory(DietKeys.CATEGORY);
       event.register(DietKeys.get());
     }
   }

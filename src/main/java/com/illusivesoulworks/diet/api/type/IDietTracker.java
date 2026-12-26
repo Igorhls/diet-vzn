@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -52,9 +52,9 @@ public interface IDietTracker {
 
   void setSuite(String name);
 
-  Map<Holder<Attribute>, Set<ResourceLocation>> getModifiers();
+  Map<Holder<Attribute>, Set<Identifier>> getModifiers();
 
-  void setModifiers(Map<Holder<Attribute>, Set<ResourceLocation>> modifiers);
+  void setModifiers(Map<Holder<Attribute>, Set<Identifier>> modifiers);
 
   boolean isActive();
 

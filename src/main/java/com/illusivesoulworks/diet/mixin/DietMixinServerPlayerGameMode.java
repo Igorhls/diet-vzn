@@ -40,7 +40,7 @@ public class DietMixinServerPlayerGameMode {
   @Inject(
       at = @At(
           value = "INVOKE",
-          target = "net/minecraft/world/level/block/state/BlockState.useItemOn(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;"),
+          target = "net/minecraft/world/level/block/state/BlockState.useItemOn(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"),
       method = "useItemOn")
   public void diet$preBlockActivated(ServerPlayer player, Level world, ItemStack stack,
                                      InteractionHand hand, BlockHitResult result,
@@ -50,7 +50,7 @@ public class DietMixinServerPlayerGameMode {
       BlockState state = player.level().getBlockState(pos);
 
       try {
-        tracker.captureStack(Services.REGISTRY.getPickStack(state, result, world, pos, player));
+        tracker.captureStack(Services.REGISTRY.getPickStack(state, world, pos, player));
       } catch (Exception e) {
         DietConstants.LOG.debug("Error getting stack from {}", state, e);
       }

@@ -25,7 +25,6 @@ import com.illusivesoulworks.diet.common.config.DietConfig;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.illusivesoulworks.diet.platform.Services;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -34,10 +33,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +43,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
 public class DietValueGenerator {
   private static final Map<Item, Set<IDietGroup>> GENERATED = new HashMap<>();
@@ -64,7 +64,7 @@ public class DietValueGenerator {
       Set<IDietGroup> groups = DietGroups.getGroups(server.overworld());
       DietValueGenerator.findUngroupedFoods(groups);
       RecipeManager recipeManager = server.getRecipeManager();
-      DietValueGenerator.findAllRecipesForItems(recipeManager, server.overworld().registryAccess());
+      DietValueGenerator.findAllRecipesForItems(recipeManager, SlotDisplayContext.fromLevel(server.overworld()));
       DietValueGenerator.processItems(groups);
       stopwatch.stop();
       DietConstants.LOG.info("Generating diet values took {}", stopwatch);
@@ -120,13 +120,12 @@ public class DietValueGenerator {
       Set<IDietGroup> found = new HashSet<>();
       for (Recipe<?> recipe : list) {
         Set<Item> keys = new HashSet<>();
-        block2: for (Ingredient ingredient : recipe.getIngredients()) {
-          ItemStack[] itemStacks = ingredient.getItems().clone();
-          if (itemStacks.length == 0) continue;
-          Arrays.sort(itemStacks, COMPARATOR);
-          for (int i = 0; i < itemStacks.length; i++) {
+        block2: for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+          List<ItemStack> itemStacks =
+              ingredient.items().map(ItemStack::new).sorted(COMPARATOR).toList();
+          for (int i = 0; i < itemStacks.size(); i++) {
             List<Item> subTrail;
-            ItemStack stack = itemStacks[i];
+            ItemStack stack = itemStacks.get(i);
             Item item = stack.getItem();
             if (i == 0) {
               if (keys.contains(item)) continue block2;
@@ -163,14 +162,18 @@ public class DietValueGenerator {
     return result;
   }
 
-  private static void findAllRecipesForItems(RecipeManager recipeManager, RegistryAccess registryAccess) {
+  private static void findAllRecipesForItems(RecipeManager recipeManager, ContextMap context) {
     RECIPES.clear();
     Map<Item, List<Recipe<?>>> result = new HashMap<>();
     for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
       Recipe<?> recipe = holder.value();
       ItemStack output = ItemStack.EMPTY;
       try {
-        output = recipe.getResultItem((HolderLookup.Provider) registryAccess);
+        List<RecipeDisplay> displays = recipe.display();
+
+        if (!displays.isEmpty()) {
+          output = displays.getFirst().result().resolveForFirstStack(context);
+        }
       } catch (Exception ignored) {
       }
       if (output == null || output.isEmpty()) continue;
@@ -222,8 +225,8 @@ public class DietValueGenerator {
   private static class IngredientComparator implements Comparator<ItemStack> {
     @Override
     public int compare(ItemStack o1, ItemStack o2) {
-      ResourceLocation rl1 = Services.REGISTRY.getItemKey(o1.getItem());
-      ResourceLocation rl2 = Services.REGISTRY.getItemKey(o2.getItem());
+      Identifier rl1 = Services.REGISTRY.getItemKey(o1.getItem());
+      Identifier rl2 = Services.REGISTRY.getItemKey(o2.getItem());
       if (rl1 == null) {
         return 1;
       }

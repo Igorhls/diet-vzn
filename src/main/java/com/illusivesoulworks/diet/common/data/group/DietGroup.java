@@ -24,7 +24,7 @@ import java.util.Objects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,12 +54,12 @@ public final class DietGroup implements IDietGroup {
   }
 
   public static IDietGroup load(CompoundTag tag) {
-    String name = tag.getString("Name");
-    String icon = tag.getString("Icon");
-    Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(icon)).orElse(Items.AIR);
-    int order = tag.getInt("Order");
-    boolean beneficial = tag.getBoolean("Beneficial");
-    int color = tag.getInt("Color");
+    String name = tag.getStringOr("Name", "");
+    String icon = tag.getStringOr("Icon", "");
+    Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(icon)).orElse(Items.AIR);
+    int order = tag.getIntOr("Order", 1);
+    boolean beneficial = tag.getBooleanOr("Beneficial", true);
+    int color = tag.getIntOr("Color", 0xFFFFFF);
     int r = color >> 16 & 0xFF;
     int g = color >> 8 & 0xFF;
     int b = color & 0xFF;
@@ -68,8 +68,8 @@ public final class DietGroup implements IDietGroup {
     builder.order(order);
     builder.beneficial(beneficial);
     builder.color(new DietColor(r, g, b));
-    builder.gainMultiplier((float) tag.getDouble("Gain"));
-    builder.decayMultiplier((float) tag.getDouble("Decay"));
+    builder.gainMultiplier((float) tag.getDoubleOr("Gain", 1.0));
+    builder.decayMultiplier((float) tag.getDoubleOr("Decay", 1.0));
     return builder.build();
   }
 

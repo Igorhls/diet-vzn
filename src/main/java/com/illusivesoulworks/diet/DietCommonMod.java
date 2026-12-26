@@ -17,11 +17,24 @@
 
 package com.illusivesoulworks.diet;
 
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
 public class DietCommonMod {
 
-  public static ResourceLocation resource(String path) {
-    return ResourceLocation.fromNamespaceAndPath(DietConstants.MOD_ID, path);
+  /**
+   * Finds an attribute, also by the name that it had in 1.21.1. Saved players and datapacks may still
+   * say minecraft:generic.max_health instead of minecraft:max_health.
+   */
+  public static Optional<Holder.Reference<Attribute>> getAttribute(String name) {
+    return BuiltInRegistries.ATTRIBUTE.get(
+        Identifier.parse(name.replaceFirst("^minecraft:(generic|player)\\.", "minecraft:")));
+  }
+
+  public static Identifier resource(String path) {
+    return Identifier.fromNamespaceAndPath(DietConstants.MOD_ID, path);
   }
 }

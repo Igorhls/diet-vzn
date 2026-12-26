@@ -17,28 +17,29 @@
 
 package com.illusivesoulworks.diet.client.screen;
 
-import com.illusivesoulworks.diet.client.DietClientEvents;
 import com.illusivesoulworks.diet.common.config.DietConfig;
 import com.illusivesoulworks.diet.platform.ClientServices;
 import java.util.List;
 import javax.annotation.Nonnull;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class DynamicButton extends Button {
 
   private final AbstractContainerScreen<?> containerScreen;
-  private final ResourceLocation texture;
+  private final Identifier texture;
   private final int xTexStart;
   private final int yTexStart;
   private final int yDiffTex;
 
   public DynamicButton(AbstractContainerScreen<?> screenIn, int xIn, int yIn, int widthIn,
                        int heightIn, int xTexStartIn, int yTexStartIn, int yDiffTexIn,
-                       ResourceLocation textureIn, OnPress onPressIn) {
+                       Identifier textureIn, OnPress onPressIn) {
     super(xIn, yIn, widthIn, heightIn, Component.empty(), onPressIn, DEFAULT_NARRATION);
     this.containerScreen = screenIn;
     this.texture = textureIn;
@@ -48,8 +49,8 @@ public class DynamicButton extends Button {
   }
 
   @Override
-  public void renderWidget(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY,
-                           float partialTicks) {
+  protected void extractContents(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
+                                 float partialTicks) {
     this.setX(
         ClientServices.INSTANCE.getGuiLeft(this.containerScreen) + DietConfig.CLIENT.buttonX.get());
     this.setY(
@@ -60,9 +61,8 @@ public class DynamicButton extends Button {
       List<Component> tooltips = DietTooltip.getEffects();
 
       if (!tooltips.isEmpty()) {
-        DietClientEvents.tooltip = tooltips;
-        DietClientEvents.tooltipX = mouseX;
-        DietClientEvents.tooltipY = mouseY;
+        guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltips, mouseX,
+            mouseY);
       }
     }
     int yOffset = this.yTexStart;
@@ -72,7 +72,7 @@ public class DynamicButton extends Button {
     } else if (this.isHoveredOrFocused()) {
       yOffset += this.yDiffTex;
     }
-    guiGraphics.blit(this.texture, this.getX(), this.getY(), this.width, this.height,
+    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(),
         this.xTexStart, yOffset, this.width, this.height, 256, 256);
   }
 }

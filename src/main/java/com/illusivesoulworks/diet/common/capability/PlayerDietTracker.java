@@ -19,6 +19,7 @@ package com.illusivesoulworks.diet.common.capability;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.api.DietApi;
 import com.illusivesoulworks.diet.api.type.IDietAttribute;
 import com.illusivesoulworks.diet.api.type.IDietCondition;
@@ -45,7 +46,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
@@ -62,7 +63,7 @@ public class PlayerDietTracker implements IDietTracker {
   private static final Map<Holder<MobEffect>, Integer> EFFECT_DURATION = new HashMap<>();
   private final Player player;
   private final Map<String, Float> values = new HashMap<>();
-  private final Map<Holder<Attribute>, Set<ResourceLocation>> activeModifiers = new HashMap<>();
+  private final Map<Holder<Attribute>, Set<Identifier>> activeModifiers = new HashMap<>();
   private final Set<Item> eatenFood = new HashSet<>();
   private boolean active = true;
   private String suite = "builtin";
@@ -109,10 +110,10 @@ public class PlayerDietTracker implements IDietTracker {
         this.prevFood = currentFood;
       }
       if (this.player.tickCount % 80 == 0) {
-        for (Map.Entry<Holder<Attribute>, Set<ResourceLocation>> entry : this.activeModifiers.entrySet()) {
+        for (Map.Entry<Holder<Attribute>, Set<Identifier>> entry : this.activeModifiers.entrySet()) {
           AttributeInstance att = this.player.getAttribute(entry.getKey());
           if (att == null) continue;
-          for (ResourceLocation id : entry.getValue()) {
+          for (Identifier id : entry.getValue()) {
             att.removeModifier(id);
           }
         }
@@ -191,12 +192,12 @@ public class PlayerDietTracker implements IDietTracker {
   }
 
   @Override
-  public Map<Holder<Attribute>, Set<ResourceLocation>> getModifiers() {
+  public Map<Holder<Attribute>, Set<Identifier>> getModifiers() {
     return ImmutableMap.copyOf(this.activeModifiers);
   }
 
   @Override
-  public void setModifiers(Map<Holder<Attribute>, Set<ResourceLocation>> modifiers) {
+  public void setModifiers(Map<Holder<Attribute>, Set<Identifier>> modifiers) {
     this.activeModifiers.clear();
     this.activeModifiers.putAll(modifiers);
   }
@@ -360,11 +361,11 @@ public class PlayerDietTracker implements IDietTracker {
       tag.putFloat(group.getKey(), group.getValue());
     }
     ListTag list = new ListTag();
-    for (Map.Entry<Holder<Attribute>, Set<ResourceLocation>> modifier : this.getModifiers().entrySet()) {
+    for (Map.Entry<Holder<Attribute>, Set<Identifier>> modifier : this.getModifiers().entrySet()) {
       CompoundTag attributeTag = new CompoundTag();
-      attributeTag.putString("AttributeName", modifier.getKey().unwrapKey().map(k -> k.location().toString()).orElse(""));
+      attributeTag.putString("AttributeName", modifier.getKey().unwrapKey().map(k -> k.identifier().toString()).orElse(""));
       ListTag ids = new ListTag();
-      for (ResourceLocation id : modifier.getValue()) {
+      for (Identifier id : modifier.getValue()) {
         ids.add(StringTag.valueOf(id.toString()));
       }
       attributeTag.put("IDs", ids);
@@ -373,7 +374,7 @@ public class PlayerDietTracker implements IDietTracker {
     tag.put("Modifiers", list);
     list = new ListTag();
     for (Item item : this.getEaten()) {
-      ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
+      Identifier rl = BuiltInRegistries.ITEM.getKey(item);
       list.add(StringTag.valueOf(Objects.requireNonNull(rl).toString()));
     }
     tag.put("Eaten", list);
@@ -386,35 +387,35 @@ public class PlayerDietTracker implements IDietTracker {
     DietSuites.getSuite(this.player.level(), this.suite).ifPresent(suite -> {
       for (IDietGroup group : suite.getGroups()) {
         String name = group.getName();
-        float amount = tag.contains(name) ? tag.getFloat(name) : group.getDefaultValue();
+        float amount = tag.getFloatOr(name, group.getDefaultValue());
         groups.put(name, Mth.clamp(amount, 0.0f, 1.0f));
       }
     });
-    ListTag list = tag.getList("Modifiers", 10);
-    Map<Holder<Attribute>, Set<ResourceLocation>> modifiers = new HashMap<>();
+    ListTag list = tag.getListOrEmpty("Modifiers");
+    Map<Holder<Attribute>, Set<Identifier>> modifiers = new HashMap<>();
     for (int i = 0; i < list.size(); i++) {
-      CompoundTag attributeTag = list.getCompound(i);
-      BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(attributeTag.getString("AttributeName"))).ifPresent(att -> {
-        Set<ResourceLocation> ids = new HashSet<>();
-        ListTag idList = attributeTag.getList("IDs", 8);
+      CompoundTag attributeTag = list.getCompoundOrEmpty(i);
+      DietCommonMod.getAttribute(attributeTag.getStringOr("AttributeName", "")).ifPresent(att -> {
+        Set<Identifier> ids = new HashSet<>();
+        ListTag idList = attributeTag.getListOrEmpty("IDs");
         if (idList.isEmpty()) {
-          idList = attributeTag.getList("UUIDs", 8);
+          idList = attributeTag.getListOrEmpty("UUIDs");
         }
         for (int j = 0; j < idList.size(); ++j) {
-          ids.add(ResourceLocation.parse(idList.getString(j).replace("-", "_")));
+          ids.add(Identifier.parse(idList.getStringOr(j, "").replace("-", "_")));
         }
         modifiers.put(att, ids);
       });
     }
-    list = tag.getList("Eaten", 8);
+    list = tag.getListOrEmpty("Eaten");
     Set<Item> eaten = new HashSet<>();
     for (int i = 0; i < list.size(); i++) {
-      BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(list.getString(i))).ifPresent(eaten::add);
+      BuiltInRegistries.ITEM.getOptional(Identifier.parse(list.getStringOr(i, ""))).ifPresent(eaten::add);
     }
     this.setEaten(eaten);
     this.setModifiers(modifiers);
     this.setValues(groups);
-    this.setActive(!tag.contains("Active") || tag.getBoolean("Active"));
+    this.setActive(tag.getBooleanOr("Active", true));
   }
 
   @Override
@@ -447,6 +448,6 @@ public class PlayerDietTracker implements IDietTracker {
 
   static {
     EFFECT_DURATION.put(MobEffects.NIGHT_VISION, 300);
-    EFFECT_DURATION.put(MobEffects.CONFUSION, 300);
+    EFFECT_DURATION.put(MobEffects.NAUSEA, 300);
   }
 }

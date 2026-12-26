@@ -18,8 +18,6 @@
 package com.illusivesoulworks.diet.common.data.suite;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -38,32 +36,32 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 
-public class DietSuites extends SimpleJsonResourceReloadListener {
-  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+public class DietSuites extends SimpleJsonResourceReloadListener<JsonElement> {
   public static final DietSuites SERVER = Services.CAPABILITY.getSuitesListener();
   public static final DietSuites CLIENT = Services.CAPABILITY.getSuitesListener();
   private Map<String, IDietSuite> suites = new HashMap<>();
   private int uuidSuffix = 0;
 
   public DietSuites() {
-    super(GSON, "diet/suites");
+    super(ExtraCodecs.JSON, FileToIdConverter.json("diet/suites"));
   }
 
   public static Optional<IDietSuite> getSuite(Level level, String name) {
@@ -87,8 +85,8 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
 
   public void load(CompoundTag tag) {
     Map<String, IDietSuite> loaded = new HashMap<>();
-    for (String key : tag.getAllKeys()) {
-      loaded.put(key, DietSuite.load(Objects.requireNonNull(tag.getCompound(key))));
+    for (String key : tag.keySet()) {
+      loaded.put(key, DietSuite.load(tag.getCompoundOrEmpty(key)));
     }
     this.suites = loaded;
   }
@@ -98,11 +96,11 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
   }
 
   @Override
-  protected void apply(@Nonnull Map<ResourceLocation, JsonElement> object, @Nonnull ResourceManager resourceManager, @Nonnull ProfilerFiller profilerFiller) {
+  protected void apply(@Nonnull Map<Identifier, JsonElement> object, @Nonnull ResourceManager resourceManager, @Nonnull ProfilerFiller profilerFiller) {
     Map<String, DietSuite.Builder> map = new HashMap<>();
     this.uuidSuffix = 0;
-    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-      ResourceLocation resourcelocation = entry2.getKey();
+    for (Map.Entry<Identifier, JsonElement> entry2 : object.entrySet()) {
+      Identifier resourcelocation = entry2.getKey();
       if (!resourcelocation.getNamespace().equals("diet")) continue;
       try {
         this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
@@ -110,8 +108,8 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
         DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
       }
     }
-    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-      ResourceLocation resourcelocation = entry2.getKey();
+    for (Map.Entry<Identifier, JsonElement> entry2 : object.entrySet()) {
+      Identifier resourcelocation = entry2.getKey();
       if (resourcelocation.getPath().startsWith("_") || resourcelocation.getNamespace().equals("diet")) continue;
       try {
         this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
@@ -165,7 +163,7 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
           throw new IllegalArgumentException("Attribute requires a name!");
         }
         String name = GsonHelper.getAsString(attributeObject, "name");
-        BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(att -> {
+        DietCommonMod.getAttribute(name).ifPresentOrElse(att -> {
           float amount = GsonHelper.getAsFloat(attributeObject, "amount", 1.0f);
           AttributeModifier.Operation op = DietSuites.getOperation(GsonHelper.getAsString(attributeObject, "operation", ""));
           float increment = GsonHelper.getAsFloat(attributeObject, "increment", amount);
@@ -181,7 +179,7 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
           throw new IllegalArgumentException("Status effect requires a name!");
         }
         String name = GsonHelper.getAsString(statusEffectObject, "name");
-        BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(eff -> {
+        BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(name)).ifPresentOrElse(eff -> {
           int power = GsonHelper.getAsInt(statusEffectObject, "power", 0);
           int increment = GsonHelper.getAsInt(statusEffectObject, "increment", 1);
           finalStatusEffects.add(new DietEffect.DietStatusEffect(eff, power, increment));
@@ -189,7 +187,7 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
           throw new IllegalArgumentException("Status effect " + name + " does not exist!");
         });
       }
-      ResourceLocation effectId = DietCommonMod.resource("effect_" + this.uuidSuffix);
+      Identifier effectId = DietCommonMod.resource("effect_" + this.uuidSuffix);
       ++this.uuidSuffix;
       builder.effect(new DietEffect(effectId, finalAttributes, finalStatusEffects, finalConditions));
     }

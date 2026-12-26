@@ -3,19 +3,22 @@
 <img src="src/main/resources/diet_icon.png" alt="Diet VZN Edition logo" width="128" align="right">
 
 [![CurseForge](https://img.shields.io/badge/CurseForge-Diet%20VZN%20Edition-f16436?style=flat-square)](https://www.curseforge.com/minecraft/mc-mods/diet-vzn-edition)
-[![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)](https://www.minecraft.net/)
-[![NeoForge](https://img.shields.io/badge/NeoForge-21.1-d7742f?style=flat-square)](https://neoforged.net/)
+[![Minecraft 26.1.2](https://img.shields.io/badge/Minecraft-26.1.2-62b47a?style=flat-square)](https://www.minecraft.net/)
+[![NeoForge](https://img.shields.io/badge/NeoForge-26.1-d7742f?style=flat-square)](https://neoforged.net/)
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue?style=flat-square)](LICENSE)
 
 Diet VZN Edition is an unofficial port of [Diet](https://www.curseforge.com/minecraft/mc-mods/diet) to
-NeoForge 1.21.1, maintained by Vyzon_775. The original mod was created by Illusive Soulworks.
+NeoForge, maintained by Vyzon_775. The original mod was created by Illusive Soulworks.
+
+This branch is for Minecraft 26.1.2. The version for 1.21.1 is in the
+[1.21.1 branch](https://github.com/Igorhls/diet-vzn/tree/1.21.1).
 
 It sorts food into groups and tracks how much of each one you eat. A balanced diet gives you bonuses,
 and too much sugar has a cost.
 
 ## Installation
 
-1. Install NeoForge for Minecraft 1.21.1.
+1. Install NeoForge for Minecraft 26.1.2.
 2. Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/diet-vzn-edition/files/all).
 3. Put the jar in the `mods` folder, on both the client and the server.
 
@@ -96,7 +99,8 @@ All commands require operator permissions.
 
 ## Supported mods
 
-Besides vanilla, the default groups include foods from these mods available for NeoForge 1.21.1:
+Besides vanilla, the default groups include foods from these mods. The list comes from 1.21.1, so some
+of them may not have a version for 26.1 yet:
 
 Abnormals Delight, Aquaculture 2, Ars Nouveau, Artifacts, Atmospheric, Autumnity,
 Brewin' And Chewin', Buzzier Bees, Corn Delight, Create, Create Confectionery,
@@ -114,7 +118,7 @@ already have a group. If something is missing, please open an issue.
 
 ## Building
 
-Requires JDK 21.
+Requires JDK 25.
 
 ```
 ./gradlew build
@@ -131,6 +135,6 @@ do not report problems with this port to the author of the original mod.
 
 - Original mod: [Illusive Soulworks](https://github.com/illusivesoulworks/diet), who you can support on
   [Ko-fi](https://ko-fi.com/C0C1NL4O)
-- 1.21.1 port: Vyzon_775
+- NeoForge port: Vyzon_775
 
 Licensed under the [LGPL 3.0 or later](LICENSE).

@@ -30,7 +30,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
@@ -41,40 +41,39 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.tuple.Triple;
 
 public class NeoForgeRegistryService implements IRegistryService {
-  private static final TagKey<Item> INGREDIENTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "ingredients"));
-  private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "special_food"));
+  private static final TagKey<Item> INGREDIENTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("diet", "ingredients"));
+  private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("diet", "special_food"));
 
   @Override
-  public Optional<Item> getItem(ResourceLocation resourceLocation) {
+  public Optional<Item> getItem(Identifier resourceLocation) {
     return BuiltInRegistries.ITEM.getOptional(resourceLocation);
   }
 
   @Override
-  public ResourceLocation getItemKey(Item item) {
+  public Identifier getItemKey(Item item) {
     return BuiltInRegistries.ITEM.getKey(item);
   }
 
   @Override
-  public Optional<Attribute> getAttribute(ResourceLocation resourceLocation) {
+  public Optional<Attribute> getAttribute(Identifier resourceLocation) {
     return BuiltInRegistries.ATTRIBUTE.getOptional(resourceLocation);
   }
 
   @Override
-  public ResourceLocation getAttributeKey(Attribute attribute) {
+  public Identifier getAttributeKey(Attribute attribute) {
     return BuiltInRegistries.ATTRIBUTE.getKey(attribute);
   }
 
   @Override
-  public Optional<MobEffect> getStatusEffect(ResourceLocation resourceLocation) {
+  public Optional<MobEffect> getStatusEffect(Identifier resourceLocation) {
     return BuiltInRegistries.MOB_EFFECT.getOptional(resourceLocation);
   }
 
   @Override
-  public ResourceLocation getStatusEffectKey(MobEffect effect) {
+  public Identifier getStatusEffectKey(MobEffect effect) {
     return BuiltInRegistries.MOB_EFFECT.getKey(effect);
   }
 
@@ -105,12 +104,12 @@ public class NeoForgeRegistryService implements IRegistryService {
 
   @Override
   public Collection<Item> getTagItems(TagKey<Item> tagKey) {
-    return BuiltInRegistries.ITEM.getTag(tagKey).map(holders -> holders.stream().map(Holder::value).collect(Collectors.toSet())).orElseGet(Set::of);
+    return BuiltInRegistries.ITEM.get(tagKey).map(holders -> holders.stream().map(Holder::value).collect(Collectors.toSet())).orElseGet(Set::of);
   }
 
   @Override
-  public ItemStack getPickStack(BlockState state, BlockHitResult result, Level world, BlockPos pos, ServerPlayer player) {
-    return state.getBlock().getCloneItemStack(state, result, world, pos, player);
+  public ItemStack getPickStack(BlockState state, Level world, BlockPos pos, ServerPlayer player) {
+    return state.getCloneItemStack(pos, world, false, player);
   }
 
   @Override

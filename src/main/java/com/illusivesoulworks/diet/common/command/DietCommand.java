@@ -38,9 +38,8 @@ import net.minecraft.world.entity.player.Player;
 public class DietCommand {
 
   public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-    final int opPermissionLevel = 2;
     LiteralArgumentBuilder<CommandSourceStack> dietCommand =
-        Commands.literal("diet").requires(player -> player.hasPermission(opPermissionLevel));
+        Commands.literal("diet").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
     dietCommand.then(Commands.literal("get")
         .then(Commands.argument("player", EntityArgument.player())

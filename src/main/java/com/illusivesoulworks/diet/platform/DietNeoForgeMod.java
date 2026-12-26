@@ -1,5 +1,6 @@
 package com.illusivesoulworks.diet.platform;
 
+import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.api.DietApi;
 import com.illusivesoulworks.diet.common.DietApiImpl;
 import com.illusivesoulworks.diet.common.DietEvents;
@@ -20,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -58,9 +59,9 @@ public class DietNeoForgeMod {
     DietCommand.register(event.getDispatcher());
   }
 
-  private void onAddReloadListeners(AddReloadListenerEvent event) {
-    event.addListener(DietGroups.SERVER);
-    event.addListener(DietSuites.SERVER);
+  private void onAddReloadListeners(AddServerReloadListenersEvent event) {
+    event.addListener(DietCommonMod.resource("groups"), DietGroups.SERVER);
+    event.addListener(DietCommonMod.resource("suites"), DietSuites.SERVER);
   }
 
   private void onServerStarted(ServerStartedEvent event) {

@@ -32,7 +32,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -51,13 +51,13 @@ public record SPacketGroups(CompoundTag groups, Map<Item, Set<String>> generated
   private static Map<Item, Set<String>> parseGenerated(CompoundTag compoundNBT) {
     Map<Item, Set<String>> generated = new HashMap<>();
     if (compoundNBT != null) {
-      for (String name : compoundNBT.getAllKeys()) {
-        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(name)).orElse(null);
+      for (String name : compoundNBT.keySet()) {
+        Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(name)).orElse(null);
         if (item == null) continue;
-        ListTag listNBT = compoundNBT.getList(name, 8);
+        ListTag listNBT = compoundNBT.getListOrEmpty(name);
         Set<String> found = new HashSet<>();
         for (Tag nbt : listNBT) {
-          found.add(nbt.getAsString());
+          nbt.asString().ifPresent(found::add);
         }
         generated.put(item, found);
       }

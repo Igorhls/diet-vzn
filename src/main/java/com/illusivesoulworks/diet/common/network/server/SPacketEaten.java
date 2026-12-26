@@ -25,7 +25,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -41,7 +41,7 @@ public record SPacketEaten(Set<Item> items) implements CustomPacketPayload {
     Set<Item> items = new HashSet<>();
     int size = buf.readVarInt();
     for (int i = 0; i < size; i++) {
-      ResourceLocation rl = buf.readResourceLocation();
+      Identifier rl = buf.readIdentifier();
       BuiltInRegistries.ITEM.getOptional(rl).ifPresent(items::add);
     }
     return items;
@@ -50,8 +50,8 @@ public record SPacketEaten(Set<Item> items) implements CustomPacketPayload {
   public void write(RegistryFriendlyByteBuf buf) {
     buf.writeVarInt(this.items.size());
     for (Item item : this.items) {
-      ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
-      buf.writeResourceLocation(rl);
+      Identifier rl = BuiltInRegistries.ITEM.getKey(item);
+      buf.writeIdentifier(rl);
     }
   }
 

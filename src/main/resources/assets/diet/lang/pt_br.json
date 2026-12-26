@@ -21,7 +21,7 @@
   "commands.diet.group.unknown": "Grupo alimentar desconhecido: %s",
   "commands.diet.export.started": "Exportando informações da dieta, aguarde...",
   "commands.diet.export.finished": "Informações da dieta exportadas para logs/diet.csv",
-  "key.diet.category": "Dieta",
+  "key.category.diet.diet": "Dieta",
   "key.diet.open.desc": "Abrir tela da dieta",
   "attribute.diet.modifier.disabled": "Sem %s",
   "attribute.name.diet.natural_regeneration": "Regeneração natural",

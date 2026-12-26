@@ -9,7 +9,7 @@ version="${version}"
 displayName="${mod_name}"
 authors="${mod_author}"
 description='''${mod_description}'''
-logoFile="diet_icon.png"
+iconFile="diet_icon.png"
 
 [[mixins]]
 config="diet.mixins.json"
@@ -24,7 +24,7 @@ config="diet.mixins.json"
 [[dependencies.${mod_id}]]
     modId="minecraft"
     type="required"
-    versionRange="[1.21.1,1.22)"
+    versionRange="[26.1.2,26.2)"
     ordering="NONE"
     side="BOTH"
 

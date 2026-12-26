@@ -1,9 +1,17 @@
 # Changelog
 
-Changes in Diet VZN Edition, for Minecraft 1.21.1. The history of the original mod is in the
+Changes in Diet VZN Edition. The history of the original mod is in the
 [Diet repository](https://github.com/illusivesoulworks/diet/blob/1.20.x/CHANGELOG.md).
 
 Issue numbers refer to the original repository.
+
+## [1.0.2+26.1.2] - 2026.12.26
+First version for Minecraft 26.1.2, with the same features as 1.0.2 for 1.21.1.
+### Changed
+- Requires NeoForge 26.1.2 or later. SpectreLib is still bundled, now 0.21.0
+- The diet screen has its own background texture, because the game no longer has the one it used
+- Attributes lost their `generic.` prefix in the game, such as `minecraft:max_health`. Suites made for
+  1.21.1 still work with the old names, and so do players from 1.21.1 worlds
 
 ## [1.0.2+1.21.1] - 2026.12.26
 ### Added

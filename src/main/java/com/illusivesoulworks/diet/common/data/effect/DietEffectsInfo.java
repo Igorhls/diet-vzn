@@ -23,7 +23,7 @@ import java.util.Objects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -80,24 +80,24 @@ public class DietEffectsInfo {
 
   public static DietEffectsInfo read(CompoundTag tag) {
     DietEffectsInfo info = new DietEffectsInfo();
-    ListTag modifiersList = tag.getList("Modifiers", 10);
+    ListTag modifiersList = tag.getListOrEmpty("Modifiers");
     for (int i = 0; i < modifiersList.size(); i++) {
-      CompoundTag modifierTag = modifiersList.getCompound(i);
-      String name = modifierTag.getString("AttributeName");
-      Attribute attribute = BuiltInRegistries.ATTRIBUTE.getOptional(ResourceLocation.parse(name)).orElse(null);
+      CompoundTag modifierTag = modifiersList.getCompoundOrEmpty(i);
+      String name = modifierTag.getStringOr("AttributeName", "");
+      Attribute attribute = BuiltInRegistries.ATTRIBUTE.getOptional(Identifier.parse(name)).orElse(null);
       if (attribute == null) continue;
-      float amount = modifierTag.getFloat("Amount");
-      int opVal = modifierTag.getInt("Operation");
+      float amount = modifierTag.getFloatOr("Amount", 0.0f);
+      int opVal = modifierTag.getIntOr("Operation", 0);
       net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[opVal];
       info.addModifier(attribute, operation, amount);
     }
-    ListTag effectsList = tag.getList("Effects", 10);
+    ListTag effectsList = tag.getListOrEmpty("Effects");
     for (int i = 0; i < effectsList.size(); i++) {
-      CompoundTag effectTag = effectsList.getCompound(i);
-      String name = effectTag.getString("EffectName");
-      MobEffect effect = BuiltInRegistries.MOB_EFFECT.getOptional(ResourceLocation.parse(name)).orElse(null);
+      CompoundTag effectTag = effectsList.getCompoundOrEmpty(i);
+      String name = effectTag.getStringOr("EffectName", "");
+      MobEffect effect = BuiltInRegistries.MOB_EFFECT.getOptional(Identifier.parse(name)).orElse(null);
       if (effect == null) continue;
-      int amplifier = effectTag.getInt("Amplifier");
+      int amplifier = effectTag.getIntOr("Amplifier", 0);
       info.addEffect(effect, amplifier);
     }
     return info;

@@ -2,10 +2,12 @@ package com.illusivesoulworks.diet.platform;
 
 import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.common.capability.PlayerDietTracker;
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
@@ -24,21 +26,24 @@ public class DietAttachments {
               .copyOnDeath()
               .build());
 
-  private static class Serializer implements IAttachmentSerializer<CompoundTag, PlayerDietTracker> {
+  private static class Serializer implements IAttachmentSerializer<PlayerDietTracker> {
+
+    // Stored as plain entries, the same layout that 1.21.1 worlds have
+    private static final MapCodec<CompoundTag> CODEC = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
 
     @Override
-    public PlayerDietTracker read(IAttachmentHolder holder, CompoundTag tag,
-                                  HolderLookup.Provider provider) {
+    public PlayerDietTracker read(IAttachmentHolder holder, ValueInput input) {
       PlayerDietTracker tracker = new PlayerDietTracker((Player) holder);
-      tracker.load(tag);
+      input.read(CODEC).ifPresent(tracker::load);
       return tracker;
     }
 
     @Override
-    public CompoundTag write(PlayerDietTracker tracker, HolderLookup.Provider provider) {
+    public boolean write(PlayerDietTracker tracker, ValueOutput output) {
       CompoundTag tag = new CompoundTag();
       tracker.save(tag);
-      return tag;
+      output.store(CODEC, tag);
+      return true;
     }
   }
 }

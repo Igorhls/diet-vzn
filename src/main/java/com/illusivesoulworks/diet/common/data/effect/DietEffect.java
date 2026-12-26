@@ -27,7 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -38,9 +38,9 @@ public class DietEffect implements IDietEffect {
   public final List<IDietAttribute> attributes;
   public final List<IDietStatusEffect> statusEffects;
   public final List<IDietCondition> conditions;
-  public final ResourceLocation id;
+  public final Identifier id;
 
-  public DietEffect(ResourceLocation id, List<IDietAttribute> attributes,
+  public DietEffect(Identifier id, List<IDietAttribute> attributes,
                     List<IDietStatusEffect> statusEffects, List<IDietCondition> conditions) {
     this.attributes = attributes;
     this.statusEffects = statusEffects;
@@ -64,7 +64,7 @@ public class DietEffect implements IDietEffect {
   }
 
   @Override
-  public ResourceLocation getId() {
+  public Identifier getId() {
     return this.id;
   }
 
