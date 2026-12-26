@@ -150,7 +150,7 @@ public class DietCommand {
         if (diet.getValues().containsKey(group.getName())) {
           diet.setValue(group.getName(), diet.getValue(group.getName()) + amount);
           diet.sync();
-          String arg = amount > 0 ? "add" : "remove";
+          String arg = amount > 0 ? "add" : "subtract";
           sender.sendSuccess(() -> Component.translatable(
               "commands." + DietConstants.MOD_ID + "." + arg + ".success", Component.translatable(
                   "groups." + DietConstants.MOD_ID + "." + group.getName() + ".name"), amount * 100,

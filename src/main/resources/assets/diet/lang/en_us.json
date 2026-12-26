@@ -52,5 +52,8 @@
   "gui.diet.config.hideTooltipsUntilEaten.name": "Hide tooltips for uneaten items",
   "gui.diet.config.hideTooltipsUntilEaten.description": "If enabled, food group tooltips are hidden until player has eaten that type of item.\nPlayers in creative mode always see them.",
   "gui.diet.config.allowOvereating.name": "Allow overeating",
-  "gui.diet.config.allowOvereating.description": "If enabled, food eaten with a full hunger bar also increases diet groups."
+  "gui.diet.config.allowOvereating.description": "If enabled, food eaten with a full hunger bar also increases diet groups.",
+  "message.diet.harmful_effect": "Your diet is causing %s (%s)",
+  "gui.diet.config.warnHarmfulEffects.name": "Warn about harmful effects",
+  "gui.diet.config.warnHarmfulEffects.description": "If enabled, players get a message when their diet starts to cause a harmful effect."
 }

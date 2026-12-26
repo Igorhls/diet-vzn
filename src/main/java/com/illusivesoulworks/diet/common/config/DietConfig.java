@@ -91,6 +91,7 @@ public class DietConfig {
     public final SpectreConfigSpec.BooleanValue hideTooltipsUntilEaten;
     public final SpectreConfigSpec.BooleanValue generateGroupsForEmptyItems;
     public final SpectreConfigSpec.BooleanValue allowOvereating;
+    public final SpectreConfigSpec.BooleanValue warnHarmfulEffects;
 
     public Server(SpectreConfigSpec.Builder builder) {
       deathPenaltyMin =
@@ -143,6 +144,11 @@ public class DietConfig {
               "If enabled, food eaten with a full hunger bar also increases diet groups.")
           .translation(CONFIG_PREFIX + "allowOvereating")
           .define("allowOvereating", false);
+
+      warnHarmfulEffects = builder.comment(
+              "If enabled, players get a message when their diet starts to cause a harmful effect.")
+          .translation(CONFIG_PREFIX + "warnHarmfulEffects")
+          .define("warnHarmfulEffects", true);
     }
 
     private final Map<Item, Float> overrideMap = new HashMap<>();
@@ -155,9 +161,13 @@ public class DietConfig {
         initializedFoodOverrides = true;
 
         for (String s : foodOverrides.get()) {
-          String[] split = s.split(";");
-          Services.REGISTRY.getItem(Identifier.parse(split[0]))
-              .ifPresent(item1 -> overrideMap.put(item1, Float.parseFloat(split[1])));
+          try {
+            String[] split = s.split(";");
+            Services.REGISTRY.getItem(Identifier.parse(split[0]))
+                .ifPresent(item1 -> overrideMap.put(item1, Float.parseFloat(split[1])));
+          } catch (RuntimeException e) {
+            DietConstants.LOG.error("Skipping invalid food override \"{}\"", s, e);
+          }
         }
       }
       return overrideMap.get(item);

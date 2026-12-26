@@ -116,7 +116,8 @@ public class DietValueGenerator {
       if (!group.contains(proxy)) continue;
       result.add(group);
     }
-    if (result.isEmpty() && (list = RECIPES.get(targetItem)) != null) {
+    if (result.isEmpty() && !Services.REGISTRY.isExcluded(proxy)
+        && (list = RECIPES.get(targetItem)) != null) {
       Set<IDietGroup> found = new HashSet<>();
       for (Recipe<?> recipe : list) {
         Set<Item> keys = new HashSet<>();

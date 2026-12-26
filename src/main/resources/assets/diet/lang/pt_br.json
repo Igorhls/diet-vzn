@@ -52,5 +52,8 @@
   "gui.diet.config.hideTooltipsUntilEaten.name": "Ocultar informações de comidas não provadas",
   "gui.diet.config.hideTooltipsUntilEaten.description": "Se ativado, os grupos alimentares de uma comida ficam ocultos até o jogador comê-la.\nJogadores no modo criativo sempre os veem.",
   "gui.diet.config.allowOvereating.name": "Permitir comer sem fome",
-  "gui.diet.config.allowOvereating.description": "Se ativado, comidas consumidas com a barra de fome cheia também aumentam os grupos alimentares."
+  "gui.diet.config.allowOvereating.description": "Se ativado, comidas consumidas com a barra de fome cheia também aumentam os grupos alimentares.",
+  "message.diet.harmful_effect": "Sua dieta está causando %s (%s)",
+  "gui.diet.config.warnHarmfulEffects.name": "Avisar sobre efeitos nocivos",
+  "gui.diet.config.warnHarmfulEffects.description": "Se ativado, os jogadores recebem uma mensagem quando a dieta começa a causar um efeito nocivo."
 }

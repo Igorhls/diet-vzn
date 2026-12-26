@@ -19,9 +19,17 @@ package com.illusivesoulworks.diet.api.type;
 
 import com.illusivesoulworks.diet.common.data.effect.DietEffect;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.world.entity.player.Player;
 
 public interface IDietCondition {
+
+  /**
+   * @return the names of the groups that the condition checks
+   */
+  default Set<String> getGroups() {
+    return Set.of();
+  }
 
   DietEffect.MatchMethod getMatchMethod();
 

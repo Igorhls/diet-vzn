@@ -46,6 +46,7 @@ import org.apache.commons.lang3.tuple.Triple;
 public class NeoForgeRegistryService implements IRegistryService {
   private static final TagKey<Item> INGREDIENTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("diet", "ingredients"));
   private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("diet", "special_food"));
+  private static final TagKey<Item> EXCLUDED = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("diet", "excluded"));
 
   @Override
   public Optional<Item> getItem(Identifier resourceLocation) {
@@ -95,6 +96,11 @@ public class NeoForgeRegistryService implements IRegistryService {
   @Override
   public boolean isSpecialFood(ItemStack stack) {
     return stack.is(SPECIAL_FOOD);
+  }
+
+  @Override
+  public boolean isExcluded(ItemStack stack) {
+    return stack.is(EXCLUDED);
   }
 
   @Override
