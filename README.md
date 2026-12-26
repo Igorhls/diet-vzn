@@ -8,7 +8,10 @@
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue?style=flat-square)](LICENSE)
 
 Diet VZN Edition is an unofficial port of [Diet](https://www.curseforge.com/minecraft/mc-mods/diet) to
-NeoForge 1.21.1, maintained by Vyzon_775. The original mod was created by Illusive Soulworks.
+NeoForge, maintained by Vyzon_775. The original mod was created by Illusive Soulworks.
+
+This branch is for Minecraft 1.21.1. The version for 26.1.2 is in the
+[26.1 branch](https://github.com/Igorhls/diet-vzn/tree/26.1).
 
 It sorts food into groups and tracks how much of each one you eat. A balanced diet gives you bonuses,
 and too much sugar has a cost.
