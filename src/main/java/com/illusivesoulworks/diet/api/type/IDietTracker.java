@@ -1,15 +1,20 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.Holder
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.entity.ai.attributes.Attribute
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.api.type;
 
 import java.util.List;
@@ -24,54 +29,54 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public interface IDietTracker {
-    public void tick();
 
-    public void initSuite();
+  void tick();
 
-    public void consume(ItemStack var1);
+  void initSuite();
 
-    public void consume(ItemStack var1, int var2, float var3);
+  void consume(ItemStack stack);
 
-    public void consume(List<ItemStack> var1, int var2, float var3);
+  void consume(ItemStack stack, int healing, float saturationModifier);
 
-    public float getValue(String var1);
+  void consume(List<ItemStack> stacks, int healing, float saturationModifier);
 
-    public void setValue(String var1, float var2);
+  float getValue(String group);
 
-    public Map<String, Float> getValues();
+  void setValue(String group, float amount);
 
-    public void setValues(Map<String, Float> var1);
+  Map<String, Float> getValues();
 
-    public String getSuite();
+  void setValues(Map<String, Float> groups);
 
-    public void setSuite(String var1);
+  String getSuite();
 
-    public Map<Holder<Attribute>, Set<ResourceLocation>> getModifiers();
+  void setSuite(String name);
 
-    public void setModifiers(Map<Holder<Attribute>, Set<ResourceLocation>> var1);
+  Map<Holder<Attribute>, Set<ResourceLocation>> getModifiers();
 
-    public boolean isActive();
+  void setModifiers(Map<Holder<Attribute>, Set<ResourceLocation>> modifiers);
 
-    public void setActive(boolean var1);
+  boolean isActive();
 
-    public Player getPlayer();
+  void setActive(boolean active);
 
-    public void sync();
+  Player getPlayer();
 
-    public void captureStack(ItemStack var1);
+  void sync();
 
-    public ItemStack getCapturedStack();
+  void captureStack(ItemStack stack);
 
-    public void addEaten(Item var1);
+  ItemStack getCapturedStack();
 
-    public Set<Item> getEaten();
+  void addEaten(Item item);
 
-    public void setEaten(Set<Item> var1);
+  Set<Item> getEaten();
 
-    public void save(CompoundTag var1);
+  void setEaten(Set<Item> foods);
 
-    public void load(CompoundTag var1);
+  void save(CompoundTag tag);
 
-    public void copy(Player var1, boolean var2);
+  void load(CompoundTag tag);
+
+  void copy(Player oldPlayer, boolean wasDeath);
 }
-

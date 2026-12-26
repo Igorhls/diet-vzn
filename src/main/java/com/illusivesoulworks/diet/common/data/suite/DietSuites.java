@@ -1,3 +1,20 @@
+/*
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package com.illusivesoulworks.diet.common.data.suite;
 
 import com.google.common.collect.ImmutableMap;
@@ -24,162 +41,159 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nonnull;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 
 public class DietSuites extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    public static final DietSuites SERVER = Services.CAPABILITY.getSuitesListener();
-    public static final DietSuites CLIENT = Services.CAPABILITY.getSuitesListener();
-    private Map<String, IDietSuite> suites = new HashMap<>();
-    private int uuidSuffix = 0;
+  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+  public static final DietSuites SERVER = Services.CAPABILITY.getSuitesListener();
+  public static final DietSuites CLIENT = Services.CAPABILITY.getSuitesListener();
+  private Map<String, IDietSuite> suites = new HashMap<>();
+  private int uuidSuffix = 0;
 
-    public DietSuites() {
-        super(GSON, "diet/suites");
-    }
+  public DietSuites() {
+    super(GSON, "diet/suites");
+  }
 
-    public static Optional<IDietSuite> getSuite(Level level, String name) {
-        DietSuites instance = level.isClientSide() ? CLIENT : SERVER;
-        return Optional.ofNullable(instance.suites.get(name));
-    }
+  public static Optional<IDietSuite> getSuite(Level level, String name) {
+    DietSuites instance = level.isClientSide() ? CLIENT : SERVER;
+    return Optional.ofNullable(instance.suites.get(name));
+  }
 
-    public CompoundTag save() {
-        CompoundTag tag = new CompoundTag();
-        for (Map.Entry<String, IDietSuite> entry : this.suites.entrySet()) {
-            tag.put(entry.getKey(), entry.getValue().save());
-        }
-        return tag;
+  public CompoundTag save() {
+    CompoundTag tag = new CompoundTag();
+    for (Map.Entry<String, IDietSuite> entry : this.suites.entrySet()) {
+      tag.put(entry.getKey(), entry.getValue().save());
     }
+    return tag;
+  }
 
-    public void load(CompoundTag tag) {
-        Map<String, IDietSuite> loaded = new HashMap<>();
-        for (String key : tag.getAllKeys()) {
-            loaded.put(key, DietSuite.load(Objects.requireNonNull(tag.getCompound(key))));
-        }
-        this.suites = loaded;
+  public void load(CompoundTag tag) {
+    Map<String, IDietSuite> loaded = new HashMap<>();
+    for (String key : tag.getAllKeys()) {
+      loaded.put(key, DietSuite.load(Objects.requireNonNull(tag.getCompound(key))));
     }
+    this.suites = loaded;
+  }
 
-    public void sync(ServerPlayer player) {
-        Services.NETWORK.sendDietSuitesS2C(player, this.save());
-    }
+  public void sync(ServerPlayer player) {
+    Services.NETWORK.sendDietSuitesS2C(player, this.save());
+  }
 
-    @Override
-    protected void apply(@Nonnull Map<ResourceLocation, JsonElement> object, @Nonnull ResourceManager resourceManager, @Nonnull ProfilerFiller profilerFiller) {
-        Map<String, DietSuite.Builder> map = new HashMap<>();
-        this.uuidSuffix = 0;
-        for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-            ResourceLocation resourcelocation = entry2.getKey();
-            if (!resourcelocation.getNamespace().equals("diet")) continue;
-            try {
-                this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
-            } catch (JsonParseException | IllegalArgumentException e) {
-                DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
-            }
-        }
-        for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-            ResourceLocation resourcelocation = entry2.getKey();
-            if (resourcelocation.getPath().startsWith("_") || resourcelocation.getNamespace().equals("diet")) continue;
-            try {
-                this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
-            } catch (JsonParseException | IllegalArgumentException e) {
-                DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
-            }
-        }
-        this.suites = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, entry -> entry.getValue().build()));
-        DietConstants.LOG.info("Loaded {} diet suites", map.size());
+  @Override
+  protected void apply(@Nonnull Map<ResourceLocation, JsonElement> object, @Nonnull ResourceManager resourceManager, @Nonnull ProfilerFiller profilerFiller) {
+    Map<String, DietSuite.Builder> map = new HashMap<>();
+    this.uuidSuffix = 0;
+    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
+      ResourceLocation resourcelocation = entry2.getKey();
+      if (!resourcelocation.getNamespace().equals("diet")) continue;
+      try {
+        this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
+      } catch (JsonParseException | IllegalArgumentException e) {
+        DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
+      }
     }
+    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
+      ResourceLocation resourcelocation = entry2.getKey();
+      if (resourcelocation.getPath().startsWith("_") || resourcelocation.getNamespace().equals("diet")) continue;
+      try {
+        this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
+      } catch (JsonParseException | IllegalArgumentException e) {
+        DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
+      }
+    }
+    this.suites = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, entry -> entry.getValue().build()));
+    DietConstants.LOG.info("Loaded {} diet suites", map.size());
+  }
 
-    private void buildSuite(DietSuite.Builder builder, JsonObject topElement) {
-        boolean replace = GsonHelper.getAsBoolean(topElement, "replace", false);
-        JsonArray empty = new JsonArray();
-        JsonArray groups = GsonHelper.getAsJsonArray(topElement, "groups", empty);
-        if (replace) {
-            builder.clear();
-        }
-        for (JsonElement group : groups) {
-            builder.groupName(group.getAsString());
-        }
-        JsonArray effects = GsonHelper.getAsJsonArray(topElement, "effects", empty);
-        for (JsonElement effect : effects) {
-            JsonObject effectObject = effect.getAsJsonObject();
-            JsonArray conditions = GsonHelper.getAsJsonArray(effectObject, "conditions", empty);
-            JsonArray attributes = GsonHelper.getAsJsonArray(effectObject, "attributes", empty);
-            JsonArray statusEffects = GsonHelper.getAsJsonArray(effectObject, "status_effects", empty);
-            if (conditions.isEmpty()) {
-                throw new IllegalArgumentException("Conditions cannot be empty!");
-            }
-            if (attributes.isEmpty() && statusEffects.isEmpty()) {
-                throw new IllegalArgumentException("Both attributes and status_effects cannot be empty!");
-            }
-            List<IDietCondition> finalConditions = new ArrayList<>();
-            for (JsonElement conditionElem : conditions) {
-                JsonObject conditionObject = conditionElem.getAsJsonObject();
-                JsonArray conditionGroups = GsonHelper.getAsJsonArray(conditionObject, "groups", empty);
-                Set<String> set = new HashSet<>();
-                for (JsonElement conditionGroup : conditionGroups) {
-                    set.add(conditionGroup.getAsString());
-                }
-                String match = GsonHelper.getAsString(conditionObject, "match", "any");
-                float above = GsonHelper.getAsFloat(conditionObject, "above", 0.0f);
-                float below = GsonHelper.getAsFloat(conditionObject, "below", 1.0f);
-                finalConditions.add(new DietEffect.DietCondition(set, DietEffect.MatchMethod.findOrDefault(match, DietEffect.MatchMethod.ANY), above, below));
-            }
-            List<IDietAttribute> finalAttributes = new ArrayList<>();
-            for (JsonElement attributeElem : attributes) {
-                JsonObject attributeObject = attributeElem.getAsJsonObject();
-                if (!attributeObject.has("name")) {
-                    throw new IllegalArgumentException("Attribute requires a name!");
-                }
-                String name = GsonHelper.getAsString(attributeObject, "name");
-                BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(att -> {
-                    float amount = GsonHelper.getAsFloat(attributeObject, "amount", 1.0f);
-                    AttributeModifier.Operation op = DietSuites.getOperation(GsonHelper.getAsString(attributeObject, "operation", ""));
-                    float increment = GsonHelper.getAsFloat(attributeObject, "increment", amount);
-                    finalAttributes.add(new DietEffect.DietAttribute(att, op, amount, increment));
-                }, () -> {
-                    throw new IllegalArgumentException("Attribute " + name + " does not exist!");
-                });
-            }
-            List<IDietStatusEffect> finalStatusEffects = new ArrayList<>();
-            for (JsonElement statusEffectElem : statusEffects) {
-                JsonObject statusEffectObject = statusEffectElem.getAsJsonObject();
-                if (!statusEffectObject.has("name")) {
-                    throw new IllegalArgumentException("Status effect requires a name!");
-                }
-                String name = GsonHelper.getAsString(statusEffectObject, "name");
-                BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(eff -> {
-                    int power = GsonHelper.getAsInt(statusEffectObject, "power", 0);
-                    int increment = GsonHelper.getAsInt(statusEffectObject, "increment", 1);
-                    finalStatusEffects.add(new DietEffect.DietStatusEffect(eff, power, increment));
-                }, () -> {
-                    throw new IllegalArgumentException("Status effect " + name + " does not exist!");
-                });
-            }
-            ResourceLocation effectId = DietCommonMod.resource("effect_" + this.uuidSuffix);
-            ++this.uuidSuffix;
-            builder.effect(new DietEffect(effectId, finalAttributes, finalStatusEffects, finalConditions));
-        }
+  private void buildSuite(DietSuite.Builder builder, JsonObject topElement) {
+    boolean replace = GsonHelper.getAsBoolean(topElement, "replace", false);
+    JsonArray empty = new JsonArray();
+    JsonArray groups = GsonHelper.getAsJsonArray(topElement, "groups", empty);
+    if (replace) {
+      builder.clear();
     }
+    for (JsonElement group : groups) {
+      builder.groupName(group.getAsString());
+    }
+    JsonArray effects = GsonHelper.getAsJsonArray(topElement, "effects", empty);
+    for (JsonElement effect : effects) {
+      JsonObject effectObject = effect.getAsJsonObject();
+      JsonArray conditions = GsonHelper.getAsJsonArray(effectObject, "conditions", empty);
+      JsonArray attributes = GsonHelper.getAsJsonArray(effectObject, "attributes", empty);
+      JsonArray statusEffects = GsonHelper.getAsJsonArray(effectObject, "status_effects", empty);
+      if (conditions.isEmpty()) {
+        throw new IllegalArgumentException("Conditions cannot be empty!");
+      }
+      if (attributes.isEmpty() && statusEffects.isEmpty()) {
+        throw new IllegalArgumentException("Both attributes and status_effects cannot be empty!");
+      }
+      List<IDietCondition> finalConditions = new ArrayList<>();
+      for (JsonElement conditionElem : conditions) {
+        JsonObject conditionObject = conditionElem.getAsJsonObject();
+        JsonArray conditionGroups = GsonHelper.getAsJsonArray(conditionObject, "groups", empty);
+        Set<String> set = new HashSet<>();
+        for (JsonElement conditionGroup : conditionGroups) {
+          set.add(conditionGroup.getAsString());
+        }
+        String match = GsonHelper.getAsString(conditionObject, "match", "any");
+        float above = GsonHelper.getAsFloat(conditionObject, "above", 0.0f);
+        float below = GsonHelper.getAsFloat(conditionObject, "below", 1.0f);
+        finalConditions.add(new DietEffect.DietCondition(set, DietEffect.MatchMethod.findOrDefault(match, DietEffect.MatchMethod.ANY), above, below));
+      }
+      List<IDietAttribute> finalAttributes = new ArrayList<>();
+      for (JsonElement attributeElem : attributes) {
+        JsonObject attributeObject = attributeElem.getAsJsonObject();
+        if (!attributeObject.has("name")) {
+          throw new IllegalArgumentException("Attribute requires a name!");
+        }
+        String name = GsonHelper.getAsString(attributeObject, "name");
+        BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(att -> {
+          float amount = GsonHelper.getAsFloat(attributeObject, "amount", 1.0f);
+          AttributeModifier.Operation op = DietSuites.getOperation(GsonHelper.getAsString(attributeObject, "operation", ""));
+          float increment = GsonHelper.getAsFloat(attributeObject, "increment", amount);
+          finalAttributes.add(new DietEffect.DietAttribute(att, op, amount, increment));
+        }, () -> {
+          throw new IllegalArgumentException("Attribute " + name + " does not exist!");
+        });
+      }
+      List<IDietStatusEffect> finalStatusEffects = new ArrayList<>();
+      for (JsonElement statusEffectElem : statusEffects) {
+        JsonObject statusEffectObject = statusEffectElem.getAsJsonObject();
+        if (!statusEffectObject.has("name")) {
+          throw new IllegalArgumentException("Status effect requires a name!");
+        }
+        String name = GsonHelper.getAsString(statusEffectObject, "name");
+        BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(name)).ifPresentOrElse(eff -> {
+          int power = GsonHelper.getAsInt(statusEffectObject, "power", 0);
+          int increment = GsonHelper.getAsInt(statusEffectObject, "increment", 1);
+          finalStatusEffects.add(new DietEffect.DietStatusEffect(eff, power, increment));
+        }, () -> {
+          throw new IllegalArgumentException("Status effect " + name + " does not exist!");
+        });
+      }
+      ResourceLocation effectId = DietCommonMod.resource("effect_" + this.uuidSuffix);
+      ++this.uuidSuffix;
+      builder.effect(new DietEffect(effectId, finalAttributes, finalStatusEffects, finalConditions));
+    }
+  }
 
-    private static AttributeModifier.Operation getOperation(String name) {
-        if (name.equals("multiply_total")) {
-            return AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
-        }
-        if (name.equals("multiply_base")) {
-            return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-        }
-        return AttributeModifier.Operation.ADD_VALUE;
+  private static AttributeModifier.Operation getOperation(String name) {
+    if (name.equals("multiply_total")) {
+      return AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
     }
+    if (name.equals("multiply_base")) {
+      return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+    }
+    return AttributeModifier.Operation.ADD_VALUE;
+  }
 }

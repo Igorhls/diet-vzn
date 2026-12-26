@@ -1,53 +1,33 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.platform.services;
 
-import com.illusivesoulworks.diet.platform.services.IClientService;
-import java.lang.reflect.Field;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
-public class NeoForgeClientService
-implements IClientService {
-    @Override
-    public int getGuiLeft(AbstractContainerScreen<?> containerScreen) {
-        try {
-            Field field = AbstractContainerScreen.class.getDeclaredField("leftPos");
-            field.setAccessible(true);
-            return field.getInt(containerScreen);
-        }
-        catch (Exception e) {
-            try {
-                Field field = AbstractContainerScreen.class.getDeclaredField("f_97733_");
-                field.setAccessible(true);
-                return field.getInt(containerScreen);
-            }
-            catch (Exception ex) {
-                return 0;
-            }
-        }
-    }
+public class NeoForgeClientService implements IClientService {
 
-    @Override
-    public int getGuiTop(AbstractContainerScreen<?> containerScreen) {
-        try {
-            Field field = AbstractContainerScreen.class.getDeclaredField("topPos");
-            field.setAccessible(true);
-            return field.getInt(containerScreen);
-        }
-        catch (Exception e) {
-            try {
-                Field field = AbstractContainerScreen.class.getDeclaredField("f_97734_");
-                field.setAccessible(true);
-                return field.getInt(containerScreen);
-            }
-            catch (Exception ex) {
-                return 0;
-            }
-        }
-    }
+  @Override
+  public int getGuiLeft(AbstractContainerScreen<?> containerScreen) {
+    return containerScreen.getGuiLeft();
+  }
+
+  @Override
+  public int getGuiTop(AbstractContainerScreen<?> containerScreen) {
+    return containerScreen.getGuiTop();
+  }
 }
-

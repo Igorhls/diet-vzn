@@ -1,3 +1,20 @@
+/*
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package com.illusivesoulworks.diet.platform.services;
 
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -13,7 +30,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -29,76 +45,76 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.tuple.Triple;
 
 public class NeoForgeRegistryService implements IRegistryService {
-    private static final TagKey<Item> INGREDIENTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "ingredients"));
-    private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "special_food"));
+  private static final TagKey<Item> INGREDIENTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "ingredients"));
+  private static final TagKey<Item> SPECIAL_FOOD = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("diet", "special_food"));
 
-    @Override
-    public Optional<Item> getItem(ResourceLocation resourceLocation) {
-        return BuiltInRegistries.ITEM.getOptional(resourceLocation);
-    }
+  @Override
+  public Optional<Item> getItem(ResourceLocation resourceLocation) {
+    return BuiltInRegistries.ITEM.getOptional(resourceLocation);
+  }
 
-    @Override
-    public ResourceLocation getItemKey(Item item) {
-        return BuiltInRegistries.ITEM.getKey(item);
-    }
+  @Override
+  public ResourceLocation getItemKey(Item item) {
+    return BuiltInRegistries.ITEM.getKey(item);
+  }
 
-    @Override
-    public Optional<Attribute> getAttribute(ResourceLocation resourceLocation) {
-        return BuiltInRegistries.ATTRIBUTE.getOptional(resourceLocation);
-    }
+  @Override
+  public Optional<Attribute> getAttribute(ResourceLocation resourceLocation) {
+    return BuiltInRegistries.ATTRIBUTE.getOptional(resourceLocation);
+  }
 
-    @Override
-    public ResourceLocation getAttributeKey(Attribute attribute) {
-        return BuiltInRegistries.ATTRIBUTE.getKey(attribute);
-    }
+  @Override
+  public ResourceLocation getAttributeKey(Attribute attribute) {
+    return BuiltInRegistries.ATTRIBUTE.getKey(attribute);
+  }
 
-    @Override
-    public Optional<MobEffect> getStatusEffect(ResourceLocation resourceLocation) {
-        return BuiltInRegistries.MOB_EFFECT.getOptional(resourceLocation);
-    }
+  @Override
+  public Optional<MobEffect> getStatusEffect(ResourceLocation resourceLocation) {
+    return BuiltInRegistries.MOB_EFFECT.getOptional(resourceLocation);
+  }
 
-    @Override
-    public ResourceLocation getStatusEffectKey(MobEffect effect) {
-        return BuiltInRegistries.MOB_EFFECT.getKey(effect);
-    }
+  @Override
+  public ResourceLocation getStatusEffectKey(MobEffect effect) {
+    return BuiltInRegistries.MOB_EFFECT.getKey(effect);
+  }
 
-    @Override
-    public FoodProperties getFoodProperties(ItemStack stack, Player player) {
-        return stack.get(DataComponents.FOOD);
-    }
+  @Override
+  public FoodProperties getFoodProperties(ItemStack stack, Player player) {
+    return stack.get(DataComponents.FOOD);
+  }
 
-    @Override
-    public BiFunction<Player, ItemStack, Triple<List<ItemStack>, Integer, Float>> getOverride(Item item) {
-        return null;
-    }
+  @Override
+  public BiFunction<Player, ItemStack, Triple<List<ItemStack>, Integer, Float>> getOverride(Item item) {
+    return null;
+  }
 
-    @Override
-    public boolean isIngredient(ItemStack stack) {
-        return stack.is(INGREDIENTS);
-    }
+  @Override
+  public boolean isIngredient(ItemStack stack) {
+    return stack.is(INGREDIENTS);
+  }
 
-    @Override
-    public boolean isSpecialFood(ItemStack stack) {
-        return stack.is(SPECIAL_FOOD);
-    }
+  @Override
+  public boolean isSpecialFood(ItemStack stack) {
+    return stack.is(SPECIAL_FOOD);
+  }
 
-    @Override
-    public Collection<Item> getItems() {
-        return BuiltInRegistries.ITEM.stream().toList();
-    }
+  @Override
+  public Collection<Item> getItems() {
+    return BuiltInRegistries.ITEM.stream().toList();
+  }
 
-    @Override
-    public Collection<Item> getTagItems(TagKey<Item> tagKey) {
-        return BuiltInRegistries.ITEM.getTag(tagKey).map(holders -> holders.stream().map(Holder::value).collect(Collectors.toSet())).orElseGet(Set::of);
-    }
+  @Override
+  public Collection<Item> getTagItems(TagKey<Item> tagKey) {
+    return BuiltInRegistries.ITEM.getTag(tagKey).map(holders -> holders.stream().map(Holder::value).collect(Collectors.toSet())).orElseGet(Set::of);
+  }
 
-    @Override
-    public ItemStack getPickStack(BlockState state, BlockHitResult result, Level world, BlockPos pos, ServerPlayer player) {
-        return state.getBlock().getCloneItemStack(state, result, world, pos, player);
-    }
+  @Override
+  public ItemStack getPickStack(BlockState state, BlockHitResult result, Level world, BlockPos pos, ServerPlayer player) {
+    return state.getBlock().getCloneItemStack(state, result, world, pos, player);
+  }
 
-    @Override
-    public ArgumentType<String> getModIdArgument() {
-        return StringArgumentType.string();
-    }
+  @Override
+  public ArgumentType<String> getModIdArgument() {
+    return StringArgumentType.string();
+  }
 }

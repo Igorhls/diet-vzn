@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
- *  net.neoforged.neoforge.network.registration.PayloadRegistrar
- */
 package com.illusivesoulworks.diet.platform;
 
 import com.illusivesoulworks.diet.common.network.server.SPacketActivate;
@@ -19,18 +11,17 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class DietNeoForgeNetwork {
-    public static void register(IEventBus modEventBus) {
-        modEventBus.addListener(DietNeoForgeNetwork::onRegisterPayloads);
-    }
+  public static void register(IEventBus modEventBus) {
+    modEventBus.addListener(DietNeoForgeNetwork::onRegisterPayloads);
+  }
 
-    private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("diet");
-        registrar.playToClient(SPacketEffectsInfo.TYPE, SPacketEffectsInfo.STREAM_CODEC, SPacketEffectsInfo::handle);
-        registrar.playToClient(SPacketDiet.TYPE, SPacketDiet.STREAM_CODEC, SPacketDiet::handle);
-        registrar.playToClient(SPacketActivate.TYPE, SPacketActivate.STREAM_CODEC, SPacketActivate::handle);
-        registrar.playToClient(SPacketEaten.TYPE, SPacketEaten.STREAM_CODEC, SPacketEaten::handle);
-        registrar.playToClient(SPacketGroups.TYPE, SPacketGroups.STREAM_CODEC, SPacketGroups::handle);
-        registrar.playToClient(SPacketSuites.TYPE, SPacketSuites.STREAM_CODEC, SPacketSuites::handle);
-    }
+  private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+    PayloadRegistrar registrar = event.registrar("diet");
+    registrar.playToClient(SPacketEffectsInfo.TYPE, SPacketEffectsInfo.STREAM_CODEC, SPacketEffectsInfo::handle);
+    registrar.playToClient(SPacketDiet.TYPE, SPacketDiet.STREAM_CODEC, SPacketDiet::handle);
+    registrar.playToClient(SPacketActivate.TYPE, SPacketActivate.STREAM_CODEC, SPacketActivate::handle);
+    registrar.playToClient(SPacketEaten.TYPE, SPacketEaten.STREAM_CODEC, SPacketEaten::handle);
+    registrar.playToClient(SPacketGroups.TYPE, SPacketGroups.STREAM_CODEC, SPacketGroups::handle);
+    registrar.playToClient(SPacketSuites.TYPE, SPacketSuites.STREAM_CODEC, SPacketSuites::handle);
+  }
 }
-

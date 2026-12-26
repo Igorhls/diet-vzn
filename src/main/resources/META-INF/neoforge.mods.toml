@@ -28,24 +28,9 @@ config="diet.mixins.json"
     ordering="NONE"
     side="BOTH"
 
-[[mods]]
-modId="spectrelib"
-version="${spectrelib_version}"
-displayName="SpectreLib"
-authors="${mod_author}"
-description='''Cross-platform library for Illusive Soulworks mods.'''
-logoFile="diet_icon.png"
-
-[[dependencies.spectrelib]]
-    modId="neoforge"
+[[dependencies.${mod_id}]]
+    modId="spectrelib"
     type="required"
-    versionRange="${neoforge_version_range}"
-    ordering="NONE"
-    side="BOTH"
-
-[[dependencies.spectrelib]]
-    modId="minecraft"
-    type="required"
-    versionRange="[1.21.1,1.22)"
+    versionRange="${spectrelib_range}"
     ordering="NONE"
     side="BOTH"

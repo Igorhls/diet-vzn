@@ -1,24 +1,10 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.HolderLookup$Provider
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.world.entity.player.Player
- *  net.neoforged.neoforge.attachment.AttachmentType
- *  net.neoforged.neoforge.attachment.IAttachmentHolder
- *  net.neoforged.neoforge.attachment.IAttachmentSerializer
- *  net.neoforged.neoforge.registries.DeferredRegister
- *  net.neoforged.neoforge.registries.NeoForgeRegistries$Keys
- */
 package com.illusivesoulworks.diet.platform;
 
+import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.common.capability.PlayerDietTracker;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
@@ -27,20 +13,32 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public class DietAttachments {
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create((ResourceKey)NeoForgeRegistries.Keys.ATTACHMENT_TYPES, (String)"diet");
-    public static final Supplier<AttachmentType<PlayerDietTracker>> DIET_TRACKER = ATTACHMENT_TYPES.register("diet_tracker", () -> AttachmentType.builder(holder -> new PlayerDietTracker((Player)holder)).serialize((IAttachmentSerializer)new IAttachmentSerializer<CompoundTag, PlayerDietTracker>(){
 
-        public PlayerDietTracker read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
-            PlayerDietTracker tracker = new PlayerDietTracker((Player)holder);
-            tracker.load(tag);
-            return tracker;
-        }
+  public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+      DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, DietConstants.MOD_ID);
 
-        public CompoundTag write(PlayerDietTracker attachment, HolderLookup.Provider provider) {
-            CompoundTag tag = new CompoundTag();
-            attachment.save(tag);
-            return tag;
-        }
-    }).copyOnDeath().build());
+  public static final Supplier<AttachmentType<PlayerDietTracker>> DIET_TRACKER =
+      ATTACHMENT_TYPES.register("diet_tracker",
+          () -> AttachmentType.builder(holder -> new PlayerDietTracker((Player) holder))
+              .serialize(new Serializer())
+              .copyOnDeath()
+              .build());
+
+  private static class Serializer implements IAttachmentSerializer<CompoundTag, PlayerDietTracker> {
+
+    @Override
+    public PlayerDietTracker read(IAttachmentHolder holder, CompoundTag tag,
+                                  HolderLookup.Provider provider) {
+      PlayerDietTracker tracker = new PlayerDietTracker((Player) holder);
+      tracker.load(tag);
+      return tracker;
+    }
+
+    @Override
+    public CompoundTag write(PlayerDietTracker tracker, HolderLookup.Provider provider) {
+      CompoundTag tag = new CompoundTag();
+      tracker.save(tag);
+      return tag;
+    }
+  }
 }
-

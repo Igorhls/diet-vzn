@@ -1,11 +1,20 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.item.Item
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.platform.services;
 
 import com.illusivesoulworks.diet.common.data.effect.DietEffectsInfo;
@@ -16,16 +25,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
 public interface INetworkService {
-    public void sendEffectsInfoS2C(ServerPlayer var1, DietEffectsInfo var2);
 
-    public void sendDietS2C(ServerPlayer var1, String var2, Map<String, Float> var3);
+  void sendEffectsInfoS2C(ServerPlayer player, DietEffectsInfo info);
 
-    public void sendActivationS2C(ServerPlayer var1, boolean var2);
+  void sendDietS2C(ServerPlayer player, String suite, Map<String, Float> groups);
 
-    public void sendEatenS2C(ServerPlayer var1, Set<Item> var2);
+  void sendActivationS2C(ServerPlayer player, boolean flag);
 
-    public void sendDietGroupsS2C(ServerPlayer var1, CompoundTag var2, Map<Item, Set<String>> var3);
+  void sendEatenS2C(ServerPlayer player, Set<Item> items);
 
-    public void sendDietSuitesS2C(ServerPlayer var1, CompoundTag var2);
+  void sendDietGroupsS2C(ServerPlayer player, CompoundTag groups,
+                         Map<Item, Set<String>> generated);
+
+  void sendDietSuitesS2C(ServerPlayer player, CompoundTag suites);
 }
-

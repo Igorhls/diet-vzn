@@ -1,12 +1,20 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.Holder
- *  net.minecraft.world.entity.ai.attributes.Attribute
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.api;
 
 import com.illusivesoulworks.diet.api.type.IDietGroup;
@@ -22,53 +30,94 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public abstract class DietApi {
-    private static DietApi INSTANCE;
 
-    public static void setInstance(DietApi instance) {
-        INSTANCE = instance;
-    }
+  private static DietApi instance;
 
-    public static DietApi getInstance() {
-        if (INSTANCE == null) {
-            throw new IllegalArgumentException("Missing API implementation for Diet!");
-        }
-        return INSTANCE;
-    }
+  public static DietApi getInstance() {
 
-    public Set<IDietGroup> getGroups(Player player, ItemStack stack) {
-        return new HashSet<IDietGroup>();
+    if (instance == null) {
+      throw new IllegalArgumentException("Missing API implementation for Diet!");
     }
+    return instance;
+  }
 
-    public Set<IDietGroup> getGroups() {
-        return new HashSet<IDietGroup>();
-    }
+  public static void setInstance(DietApi api) {
+    instance = api;
+  }
 
-    public IDietSuite getSuite(Player player) {
-        return null;
-    }
+  /**
+   * Retrieves a set of diet groups from a given player and ItemStack.
+   *
+   * @param player The player involved
+   * @param stack  The ItemStack involved
+   * @return A set of diet groups
+   */
+  public Set<IDietGroup> getGroups(Player player, ItemStack stack) {
+    return new HashSet<>();
+  }
 
-    public IDietSuite setSuite(Player player) {
-        return null;
-    }
+  public Set<IDietGroup> getGroups() {
+    return new HashSet<>();
+  }
 
-    public Set<IDietSuite> getSuites() {
-        return new HashSet<IDietSuite>();
-    }
+  public IDietSuite getSuite(Player player) {
+    return null;
+  }
 
-    public IDietResult get(Player player, ItemStack stack) {
-        return HashMap::new;
-    }
+  public IDietSuite setSuite(Player player) {
+    return null;
+  }
 
-    public IDietResult get(Player player, ItemStack stack, int food, float saturation) {
-        return HashMap::new;
-    }
+  public Set<IDietSuite> getSuites() {
+    return new HashSet<>();
+  }
 
-    public IDietResult get(Player player, List<ItemStack> stacks, int food, float saturation) {
-        return HashMap::new;
-    }
+  /**
+   * Retrieves a diet result from a given player and ItemStack.
+   *
+   * @param player The player involved
+   * @param stack  The ItemStack involved
+   * @return A diet result
+   */
+  public IDietResult get(Player player, ItemStack stack) {
+    return HashMap::new;
+  }
 
-    public Holder<Attribute> getNaturalRegeneration() {
-        return null;
-    }
+  /**
+   * Retrieves a diet result from a given player, ItemStack, food, and saturation.
+   *
+   * @param player     The player involved
+   * @param stack      The ItemStack involved
+   * @param food       The amount of food gain
+   * @param saturation The saturation modifier
+   * @return A diet result
+   */
+  public IDietResult get(Player player, ItemStack stack, int food, float saturation) {
+    return HashMap::new;
+  }
+
+  /**
+   * Retrieves a diet result from a given player, ItemStack list, food, and saturation.
+   *
+   * @param player     The player involved
+   * @param stacks     The ItemStacks involved
+   * @param food       The amount of food gain
+   * @param saturation The saturation modifier
+   * @return A diet result
+   */
+  public IDietResult get(Player player, List<ItemStack> stacks, int food, float saturation) {
+    return HashMap::new;
+  }
+
+  /**
+   * Retrieves the attribute that controls player natural regeneration from high food and saturation
+   * levels.
+   * Values greater than or equal to 1 allows natural regeneration to work as per the gamerule
+   * Values less than 1 disables natural regeneration
+   *
+   * @return The registered attribute
+   */
+  public Holder<Attribute> getNaturalRegeneration() {
+    return null;
+  }
 }
-

@@ -63,29 +63,11 @@ repositories {
     mavenCentral()
 
     maven {
-        name = 'CurseMaven'
-        url = 'https://www.cursemaven.com'
+        name = 'Illusive Soulworks'
+        url = 'https://maven.theillusivec4.top/'
         content {
-            includeGroup 'curse.maven'
+            includeGroup 'com.illusivesoulworks.spectrelib'
         }
-    }
-
-    maven {
-        name = 'Modrinth'
-        url = 'https://api.modrinth.com/maven'
-        content {
-            includeGroup 'maven.modrinth'
-        }
-    }
-
-    maven {
-        name = 'OctoStudios'
-        url = 'https://maven.octo-studios.com/releases'
-    }
-
-    maven {
-        name = 'Sponge / Mixin'
-        url = 'https://repo.spongepowered.org/repository/maven-public/'
     }
 
     maven {
@@ -95,11 +77,13 @@ repositories {
 }
 
 dependencies {
-    // Curios API via CurseMaven for NeoForge 1.21.1 (File ID 5650117 / project 309927)
-   // implementation "curse.maven:curios-309927:5650117"
-
-    // SpectreLib via CurseMaven (Project 655452, File ID 5556286)
-    //implementation "curse.maven:spectrelib-655452:5556286"
+    implementation "com.illusivesoulworks.spectrelib:spectrelib-neoforge:${spectrelib_version}"
+    jarJar("com.illusivesoulworks.spectrelib:spectrelib-neoforge") {
+        version {
+            strictly spectrelib_range
+            prefer spectrelib_version
+        }
+    }
 }
 
 var replaceProperties = [
@@ -114,7 +98,7 @@ var replaceProperties = [
         mod_description: mod_description,
         issue_tracker: issue_tracker,
         license: license,
-        spectrelib_version: spectrelib_version
+        spectrelib_range: spectrelib_range
 ]
 
 processResources {

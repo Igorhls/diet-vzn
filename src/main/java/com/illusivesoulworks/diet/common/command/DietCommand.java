@@ -1,162 +1,246 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.brigadier.CommandDispatcher
- *  com.mojang.brigadier.arguments.ArgumentType
- *  com.mojang.brigadier.arguments.FloatArgumentType
- *  com.mojang.brigadier.arguments.StringArgumentType
- *  com.mojang.brigadier.builder.ArgumentBuilder
- *  com.mojang.brigadier.builder.LiteralArgumentBuilder
- *  com.mojang.brigadier.context.CommandContext
- *  net.minecraft.commands.CommandSourceStack
- *  net.minecraft.commands.Commands
- *  net.minecraft.commands.arguments.EntityArgument
- *  net.minecraft.network.chat.Component
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.ai.attributes.AttributeInstance
- *  net.minecraft.world.entity.ai.attributes.AttributeModifier
- *  net.minecraft.world.entity.player.Player
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.common.command;
 
+import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
-import com.illusivesoulworks.diet.common.command.DietCsv;
-import com.illusivesoulworks.diet.common.command.DietGroupArgument;
 import com.illusivesoulworks.diet.common.data.suite.DietSuites;
 import com.illusivesoulworks.diet.platform.Services;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 
 public class DietCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        int opPermissionLevel = 2;
-        LiteralArgumentBuilder dietCommand = (LiteralArgumentBuilder)Commands.literal((String)"diet").requires(player -> player.hasPermission(2));
-        dietCommand.then(Commands.literal((String)"get").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"group", (ArgumentType)DietGroupArgument.group()).executes(ctx -> DietCommand.get((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), DietGroupArgument.getGroup((CommandContext<CommandSourceStack>)ctx, "group"))))));
-        dietCommand.then(Commands.literal((String)"set").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"group", (ArgumentType)DietGroupArgument.group()).then(Commands.argument((String)"value", (ArgumentType)FloatArgumentType.floatArg((float)0.0f, (float)1.0f)).executes(ctx -> DietCommand.set((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), FloatArgumentType.getFloat((CommandContext)ctx, (String)"value"), DietGroupArgument.getGroup((CommandContext<CommandSourceStack>)ctx, "group")))))));
-        dietCommand.then(Commands.literal((String)"add").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"group", (ArgumentType)DietGroupArgument.group()).then(Commands.argument((String)"value", (ArgumentType)FloatArgumentType.floatArg((float)0.0f, (float)1.0f)).executes(ctx -> DietCommand.modify((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), FloatArgumentType.getFloat((CommandContext)ctx, (String)"value"), DietGroupArgument.getGroup((CommandContext<CommandSourceStack>)ctx, "group")))))));
-        dietCommand.then(Commands.literal((String)"subtract").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).then(Commands.argument((String)"group", (ArgumentType)DietGroupArgument.group()).then(Commands.argument((String)"value", (ArgumentType)FloatArgumentType.floatArg((float)0.0f, (float)1.0f)).executes(ctx -> DietCommand.modify((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), -1.0f * FloatArgumentType.getFloat((CommandContext)ctx, (String)"value"), DietGroupArgument.getGroup((CommandContext<CommandSourceStack>)ctx, "group")))))));
-        dietCommand.then(Commands.literal((String)"reset").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(ctx -> DietCommand.reset((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player")))));
-        dietCommand.then(Commands.literal((String)"pause").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(ctx -> DietCommand.active((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), false))));
-        dietCommand.then(Commands.literal((String)"resume").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(ctx -> DietCommand.active((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player"), true))));
-        dietCommand.then(Commands.literal((String)"clear").then(Commands.argument((String)"player", (ArgumentType)EntityArgument.player()).executes(ctx -> DietCommand.clear((CommandSourceStack)ctx.getSource(), EntityArgument.getPlayer((CommandContext)ctx, (String)"player")))));
-        LiteralArgumentBuilder exportArg = (LiteralArgumentBuilder)Commands.literal((String)"export").executes(ctx -> DietCommand.export((CommandSourceStack)ctx.getSource(), DietCsv.ExportMode.ALL, new String[0]));
-        exportArg.then(Commands.literal((String)"group").then(Commands.argument((String)"group", (ArgumentType)DietGroupArgument.group()).executes(ctx -> DietCommand.export((CommandSourceStack)ctx.getSource(), DietGroupArgument.getGroup((CommandContext<CommandSourceStack>)ctx, "group")))));
-        exportArg.then(Commands.literal((String)"mod_id").then(Commands.argument((String)"mod_id", Services.REGISTRY.getModIdArgument()).executes(ctx -> DietCommand.export((CommandSourceStack)ctx.getSource(), DietCsv.ExportMode.MOD_ID, StringArgumentType.getString((CommandContext)ctx, (String)"mod_id")))));
-        exportArg.then(Commands.literal((String)"uncategorized").executes(ctx -> DietCommand.export((CommandSourceStack)ctx.getSource(), DietCsv.ExportMode.UNCATEGORIZED, new String[0])));
-        exportArg.then(Commands.literal((String)"trails").executes(ctx -> DietCommand.export((CommandSourceStack)ctx.getSource(), DietCsv.ExportMode.TRAILS, new String[0])));
-        dietCommand.then((ArgumentBuilder)exportArg);
-        dispatcher.register(dietCommand);
-    }
 
-    private static int get(CommandSourceStack sender, ServerPlayer player, IDietGroup group) {
-        Services.CAPABILITY.get((Player)player).ifPresent(diet -> {
-            float amount = diet.getValue(group.getName());
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.get.success", (Object[])new Object[]{Component.translatable((String)("groups.diet." + group.getName() + ".name")), Float.valueOf(amount * 100.0f), player.getName()}), true);
-        });
-        return 1;
-    }
+  public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    final int opPermissionLevel = 2;
+    LiteralArgumentBuilder<CommandSourceStack> dietCommand =
+        Commands.literal("diet").requires(player -> player.hasPermission(opPermissionLevel));
 
-    private static int set(CommandSourceStack sender, ServerPlayer player, float value, IDietGroup group) {
-        Services.CAPABILITY.get((Player)player).ifPresent(diet -> {
-            if (diet.getValues().containsKey(group.getName())) {
-                diet.setValue(group.getName(), value);
-                diet.sync();
-                sender.sendSuccess(() -> Component.translatable((String)"commands.diet.set.success", (Object[])new Object[]{Component.translatable((String)("groups.diet." + group.getName() + ".name")), Float.valueOf(value * 100.0f), player.getName()}), true);
-            }
-        });
-        return 1;
-    }
+    dietCommand.then(Commands.literal("get")
+        .then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.argument("group", DietGroupArgument.group())
+                .executes(ctx -> get(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                    DietGroupArgument.getGroup(ctx, "group"))))));
 
-    private static int modify(CommandSourceStack sender, ServerPlayer player, float amount, IDietGroup group) {
-        if (amount != 0.0f) {
-            Services.CAPABILITY.get((Player)player).ifPresent(diet -> {
-                if (diet.getValues().containsKey(group.getName())) {
-                    diet.setValue(group.getName(), diet.getValue(group.getName()) + amount);
-                    diet.sync();
-                    String arg = amount > 0.0f ? "add" : "remove";
-                    sender.sendSuccess(() -> Component.translatable((String)("commands.diet." + arg + ".success"), (Object[])new Object[]{Component.translatable((String)("groups.diet." + group.getName() + ".name")), Float.valueOf(amount * 100.0f), player.getName()}), true);
-                }
-            });
+    dietCommand.then(Commands.literal("set")
+        .then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.argument("group", DietGroupArgument.group())
+                .then(Commands.argument("value", FloatArgumentType.floatArg(0.0f, 1.0f))
+                    .executes(ctx -> set(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                        FloatArgumentType.getFloat(ctx, "value"),
+                        DietGroupArgument.getGroup(ctx, "group")))))));
+
+    dietCommand.then(Commands.literal("add")
+        .then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.argument("group", DietGroupArgument.group())
+                .then(Commands.argument("value", FloatArgumentType.floatArg(0.0f, 1.0f))
+                    .executes(
+                        ctx -> modify(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                            FloatArgumentType.getFloat(ctx, "value"),
+                            DietGroupArgument.getGroup(ctx, "group")))))));
+
+    dietCommand.then(Commands.literal("subtract")
+        .then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.argument("group", DietGroupArgument.group())
+                .then(Commands.argument("value", FloatArgumentType.floatArg(0.0f, 1.0f))
+                    .executes(
+                        ctx -> modify(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                            -1 * FloatArgumentType.getFloat(ctx, "value"),
+                            DietGroupArgument.getGroup(ctx, "group")))))));
+
+    dietCommand.then(Commands.literal("reset")
+        .then(Commands.argument("player", EntityArgument.player())
+            .executes(ctx -> reset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))));
+
+    dietCommand.then(Commands.literal("pause")
+        .then(Commands.argument("player", EntityArgument.player())
+            .executes(
+                ctx -> active(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), false))));
+
+    dietCommand.then(Commands.literal("resume")
+        .then(Commands.argument("player", EntityArgument.player())
+            .executes(
+                ctx -> active(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), true))));
+
+    dietCommand.then(Commands.literal("clear")
+        .then(Commands.argument("player", EntityArgument.player())
+            .executes(ctx -> clear(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))));
+
+    LiteralArgumentBuilder<CommandSourceStack> exportArg =
+        Commands.literal("export").executes(ctx -> export(ctx.getSource(), DietCsv.ExportMode.ALL));
+
+    exportArg.then(Commands.literal("group").then(
+        Commands.argument("group", DietGroupArgument.group()).executes(
+            ctx -> export(ctx.getSource(), DietGroupArgument.getGroup(ctx, "group")))));
+
+    exportArg.then(Commands.literal("mod_id").then(
+        Commands.argument("mod_id", Services.REGISTRY.getModIdArgument())
+            .executes(ctx -> export(ctx.getSource(), DietCsv.ExportMode.MOD_ID,
+                StringArgumentType.getString(ctx, "mod_id")))));
+
+    exportArg.then(Commands.literal("uncategorized")
+        .executes(ctx -> export(ctx.getSource(), DietCsv.ExportMode.UNCATEGORIZED)));
+
+    exportArg.then(Commands.literal("trails")
+        .executes(ctx -> export(ctx.getSource(), DietCsv.ExportMode.TRAILS)));
+
+    dietCommand.then(exportArg);
+
+    dispatcher.register(dietCommand);
+  }
+
+  private static int get(CommandSourceStack sender, ServerPlayer player, IDietGroup group) {
+    Services.CAPABILITY.get(player).ifPresent(diet -> {
+      float amount = diet.getValue(group.getName());
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".get.success",
+              Component.translatable(
+                  "groups." + DietConstants.MOD_ID + "." + group.getName() + ".name"), amount * 100,
+              player.getName()), true);
+    });
+    return Command.SINGLE_SUCCESS;
+  }
+
+  private static int set(CommandSourceStack sender, ServerPlayer player, float value,
+                         IDietGroup group) {
+    Services.CAPABILITY.get(player).ifPresent(diet -> {
+      if (diet.getValues().containsKey(group.getName())) {
+        diet.setValue(group.getName(), value);
+        diet.sync();
+        sender.sendSuccess(
+            () -> Component.translatable("commands." + DietConstants.MOD_ID + ".set.success",
+                Component.translatable(
+                    "groups." + DietConstants.MOD_ID + "." + group.getName() + ".name"),
+                value * 100, player.getName()), true);
+      }
+    });
+    return Command.SINGLE_SUCCESS;
+  }
+
+  private static int modify(CommandSourceStack sender, ServerPlayer player, float amount,
+                            IDietGroup group) {
+
+    if (amount != 0) {
+      Services.CAPABILITY.get(player).ifPresent(diet -> {
+        if (diet.getValues().containsKey(group.getName())) {
+          diet.setValue(group.getName(), diet.getValue(group.getName()) + amount);
+          diet.sync();
+          String arg = amount > 0 ? "add" : "remove";
+          sender.sendSuccess(() -> Component.translatable(
+              "commands." + DietConstants.MOD_ID + "." + arg + ".success", Component.translatable(
+                  "groups." + DietConstants.MOD_ID + "." + group.getName() + ".name"), amount * 100,
+              player.getName()), true);
         }
-        return 1;
+      });
     }
+    return Command.SINGLE_SUCCESS;
+  }
 
-    private static int reset(CommandSourceStack sender, ServerPlayer player) {
-        Services.CAPABILITY.get((Player)player).ifPresent(diet -> {
-            DietSuites.getSuite(player.level(), diet.getSuite()).ifPresent(suite -> {
-                for (IDietGroup group : suite.getGroups()) {
-                    diet.setValue(group.getName(), group.getDefaultValue());
-                }
-            });
-            diet.sync();
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.reset.success", (Object[])new Object[]{player.getName()}), true);
-        });
-        return 1;
-    }
+  private static int reset(CommandSourceStack sender, ServerPlayer player) {
+    Services.CAPABILITY.get(player).ifPresent(diet -> {
+      DietSuites.getSuite(player.level(), diet.getSuite()).ifPresent(suite -> {
 
-    private static int active(CommandSourceStack sender, ServerPlayer player, boolean flag) {
-        Services.CAPABILITY.get((Player)player).ifPresent(diet -> {
-            diet.setActive(flag);
-            diet.sync();
-            String arg = flag ? "resume" : "pause";
-            sender.sendSuccess(() -> Component.translatable((String)("commands.diet." + arg + ".success"), (Object[])new Object[]{player.getName()}), true);
-        });
-        return 1;
-    }
-
-    private static int clear(CommandSourceStack sender, ServerPlayer player) {
-        for (AttributeInstance instance : player.getAttributes().getSyncableAttributes()) {
-            for (AttributeModifier attributeModifier : instance.getModifiers()) {
-                if (!attributeModifier.id().getNamespace().equals("diet")) continue;
-                instance.removeModifier(attributeModifier.id());
-            }
+        for (IDietGroup group : suite.getGroups()) {
+          diet.setValue(group.getName(), group.getDefaultValue());
         }
-        sender.sendSuccess(() -> Component.translatable((String)"commands.diet.clear.success", (Object[])new Object[]{player.getName()}), true);
-        return 1;
-    }
+      });
+      diet.sync();
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".reset.success",
+              player.getName()), true);
+    });
+    return Command.SINGLE_SUCCESS;
+  }
 
-    private static int export(CommandSourceStack sender, IDietGroup group) {
-        if (sender.getEntity() instanceof Player) {
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.export.started"), true);
-            DietCsv.writeGroup((Player)sender.getEntity(), group);
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.export.finished"), true);
-        }
-        return 1;
-    }
+  private static int active(CommandSourceStack sender, ServerPlayer player, boolean flag) {
+    Services.CAPABILITY.get(player).ifPresent(diet -> {
+      diet.setActive(flag);
+      diet.sync();
+      String arg = flag ? "resume" : "pause";
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + "." + arg + ".success",
+              player.getName()), true);
+    });
+    return Command.SINGLE_SUCCESS;
+  }
 
-    private static int export(CommandSourceStack sender, DietCsv.ExportMode mode, String ... args) {
-        Entity entity = sender.getEntity();
-        if (entity instanceof Player) {
-            Player player = (Player)entity;
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.export.started"), true);
-            if (mode == DietCsv.ExportMode.ALL) {
-                DietCsv.write(player, "");
-            } else if (mode == DietCsv.ExportMode.MOD_ID) {
-                DietCsv.write(player, args[0]);
-            } else if (mode == DietCsv.ExportMode.UNCATEGORIZED) {
-                DietCsv.writeUncategorized(player);
-            } else if (mode == DietCsv.ExportMode.TRAILS) {
-                DietCsv.writeTrails(player);
-            }
-            sender.sendSuccess(() -> Component.translatable((String)"commands.diet.export.finished"), true);
+  private static int clear(CommandSourceStack sender, ServerPlayer player) {
+
+    for (AttributeInstance instance : player.getAttributes().getSyncableAttributes()) {
+
+      for (AttributeModifier attributeModifier : instance.getModifiers()) {
+
+        if (attributeModifier.id().getNamespace().equals(DietConstants.MOD_ID)) {
+          instance.removeModifier(attributeModifier.id());
         }
-        return 1;
+      }
     }
+    sender.sendSuccess(
+        () -> Component.translatable("commands." + DietConstants.MOD_ID + ".clear.success",
+            player.getName()), true);
+    return Command.SINGLE_SUCCESS;
+  }
+
+  private static int export(CommandSourceStack sender, IDietGroup group) {
+
+    if (sender.getEntity() instanceof Player) {
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".export.started"),
+          true);
+      DietCsv.writeGroup((Player) sender.getEntity(), group);
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".export.finished"),
+          true);
+    }
+    return Command.SINGLE_SUCCESS;
+  }
+
+  private static int export(CommandSourceStack sender, DietCsv.ExportMode mode, String... args) {
+
+    if (sender.getEntity() instanceof Player player) {
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".export.started"),
+          true);
+
+      if (mode == DietCsv.ExportMode.ALL) {
+        DietCsv.write(player, "");
+      } else if (mode == DietCsv.ExportMode.MOD_ID) {
+        DietCsv.write(player, args[0]);
+      } else if (mode == DietCsv.ExportMode.UNCATEGORIZED) {
+        DietCsv.writeUncategorized(player);
+      } else if (mode == DietCsv.ExportMode.TRAILS) {
+        DietCsv.writeTrails(player);
+      }
+      sender.sendSuccess(
+          () -> Component.translatable("commands." + DietConstants.MOD_ID + ".export.finished"),
+          true);
+    }
+    return Command.SINGLE_SUCCESS;
+  }
 }
-

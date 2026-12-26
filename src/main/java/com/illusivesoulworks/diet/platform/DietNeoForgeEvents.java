@@ -1,23 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.component.DataComponents
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
- *  net.neoforged.neoforge.common.NeoForge
- *  net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent$Finish
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent
- *  net.neoforged.neoforge.event.tick.PlayerTickEvent$Post
- */
 package com.illusivesoulworks.diet.platform;
 
-import com.illusivesoulworks.diet.common.capability.PlayerDietTracker;
-import com.illusivesoulworks.diet.platform.DietAttachments;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
@@ -26,45 +9,35 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public class DietNeoForgeEvents {
-    public static void register() {
-        NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onItemConsumed);
-        NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerJoin);
-        NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerTick);
-        NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerClone);
-    }
 
-    private static void onItemConsumed(LivingEntityUseItemEvent.Finish event) {
-        LivingEntity livingEntity;
-        if (!event.getEntity().level().isClientSide() && (livingEntity = event.getEntity()) instanceof Player) {
-            PlayerDietTracker tracker;
-            Player player = (Player)livingEntity;
-            ItemStack stack = event.getItem();
-            if (stack.has(DataComponents.FOOD) && (tracker = (PlayerDietTracker)player.getData(DietAttachments.DIET_TRACKER)) != null) {
-                tracker.consume(stack);
-            }
-        }
-    }
+  public static void register() {
+    NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onItemConsumed);
+    NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerJoin);
+    NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerTick);
+    NeoForge.EVENT_BUS.addListener(DietNeoForgeEvents::onPlayerClone);
+  }
 
-    private static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
-        PlayerDietTracker tracker = (PlayerDietTracker)event.getEntity().getData(DietAttachments.DIET_TRACKER);
-        if (tracker != null) {
-            tracker.sync();
-        }
-    }
+  private static void onItemConsumed(LivingEntityUseItemEvent.Finish event) {
 
-    private static void onPlayerClone(PlayerEvent.Clone event) {
-        PlayerDietTracker oldTracker = (PlayerDietTracker)event.getOriginal().getData(DietAttachments.DIET_TRACKER);
-        PlayerDietTracker newTracker = (PlayerDietTracker)event.getEntity().getData(DietAttachments.DIET_TRACKER);
-        if (oldTracker != null && newTracker != null) {
-            newTracker.copy(event.getOriginal(), event.isWasDeath());
-        }
-    }
+    if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
+      ItemStack stack = event.getItem();
 
-    private static void onPlayerTick(PlayerTickEvent.Post event) {
-        PlayerDietTracker tracker = (PlayerDietTracker)event.getEntity().getData(DietAttachments.DIET_TRACKER);
-        if (tracker != null) {
-            tracker.tick();
-        }
+      if (stack.has(DataComponents.FOOD)) {
+        player.getData(DietAttachments.DIET_TRACKER).consume(stack);
+      }
     }
+  }
+
+  private static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
+    event.getEntity().getData(DietAttachments.DIET_TRACKER).sync();
+  }
+
+  private static void onPlayerClone(PlayerEvent.Clone event) {
+    event.getEntity().getData(DietAttachments.DIET_TRACKER)
+        .copy(event.getOriginal(), event.isWasDeath());
+  }
+
+  private static void onPlayerTick(PlayerTickEvent.Post event) {
+    event.getEntity().getData(DietAttachments.DIET_TRACKER).tick();
+  }
 }
-

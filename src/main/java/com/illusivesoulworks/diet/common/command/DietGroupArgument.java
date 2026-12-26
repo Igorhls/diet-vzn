@@ -1,20 +1,23 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.brigadier.StringReader
- *  com.mojang.brigadier.arguments.ArgumentType
- *  com.mojang.brigadier.context.CommandContext
- *  com.mojang.brigadier.exceptions.CommandSyntaxException
- *  com.mojang.brigadier.exceptions.DynamicCommandExceptionType
- *  com.mojang.brigadier.suggestion.Suggestions
- *  com.mojang.brigadier.suggestion.SuggestionsBuilder
- *  net.minecraft.commands.CommandSourceStack
- *  net.minecraft.commands.SharedSuggestionProvider
- *  net.minecraft.network.chat.Component
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.common.command;
 
+import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.mojang.brigadier.StringReader;
@@ -31,34 +34,40 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-public class DietGroupArgument
-implements ArgumentType<IDietGroup> {
-    private static final Collection<String> EXAMPLES = Arrays.asList("fruits", "vegetables");
-    public static final DynamicCommandExceptionType GROUP_UNKNOWN = new DynamicCommandExceptionType(group -> Component.translatable((String)"commands.diet.group.unknown", (Object[])new Object[]{group}));
+public class DietGroupArgument implements ArgumentType<IDietGroup> {
+  private static final Collection<String> EXAMPLES = Arrays.asList("fruits", "vegetables");
 
-    public static DietGroupArgument group() {
-        return new DietGroupArgument();
-    }
+  public static final DynamicCommandExceptionType GROUP_UNKNOWN = new DynamicCommandExceptionType(
+      (group) -> Component.translatable("commands." + DietConstants.MOD_ID + ".group.unknown",
+          group));
 
-    public static IDietGroup getGroup(CommandContext<CommandSourceStack> context, String name) {
-        return (IDietGroup)context.getArgument(name, IDietGroup.class);
-    }
+  public static DietGroupArgument group() {
+    return new DietGroupArgument();
+  }
 
-    public IDietGroup parse(StringReader input) throws CommandSyntaxException {
-        String name = input.readString();
-        for (IDietGroup group : DietGroups.SERVER.getGroups()) {
-            if (!name.equals(group.getName())) continue;
-            return group;
-        }
-        throw GROUP_UNKNOWN.create((Object)name);
-    }
+  public static IDietGroup getGroup(CommandContext<CommandSourceStack> context, String name) {
+    return context.getArgument(name, IDietGroup.class);
+  }
 
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> ctx, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(DietGroups.SERVER.getGroups().stream().map(IDietGroup::getName), (SuggestionsBuilder)builder);
-    }
+  public IDietGroup parse(StringReader input) throws CommandSyntaxException {
+    String name = input.readString();
 
-    public Collection<String> getExamples() {
-        return EXAMPLES;
+    for (IDietGroup group : DietGroups.SERVER.getGroups()) {
+
+      if (name.equals(group.getName())) {
+        return group;
+      }
     }
+    throw GROUP_UNKNOWN.create(name);
+  }
+
+  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> ctx,
+                                                            SuggestionsBuilder builder) {
+    return SharedSuggestionProvider.suggest(
+        DietGroups.SERVER.getGroups().stream().map(IDietGroup::getName), builder);
+  }
+
+  public Collection<String> getExamples() {
+    return EXAMPLES;
+  }
 }
-

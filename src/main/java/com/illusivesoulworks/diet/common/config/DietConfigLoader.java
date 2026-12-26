@@ -1,26 +1,32 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.illusivesoulworks.spectrelib.config.SpectreConfig
- *  com.illusivesoulworks.spectrelib.config.SpectreConfig$Type
- *  com.illusivesoulworks.spectrelib.config.SpectreConfigLoader
- *  com.illusivesoulworks.spectrelib.config.SpectreConfigSpec
+ * Copyright (C) 2021-2023 Illusive Soulworks
+ *
+ * Diet is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * any later version.
+ *
+ * Diet is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with Diet.  If not, see <https://www.gnu.org/licenses/>.
  */
+
 package com.illusivesoulworks.diet.common.config;
 
-import com.illusivesoulworks.diet.common.config.DietConfig;
+import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.spectrelib.config.SpectreConfig;
 import com.illusivesoulworks.spectrelib.config.SpectreConfigLoader;
-import com.illusivesoulworks.spectrelib.config.SpectreConfigSpec;
 
 public class DietConfigLoader {
-    public static void setup() {
-        SpectreConfigLoader.add((SpectreConfig.Type)SpectreConfig.Type.CLIENT, (SpectreConfigSpec)DietConfig.CLIENT_SPEC, (String)"diet");
-        SpectreConfig cfg = SpectreConfigLoader.add((SpectreConfig.Type)SpectreConfig.Type.SERVER, (SpectreConfigSpec)DietConfig.SERVER_SPEC, (String)"diet");
-        cfg.addLoadListener((config, flag) -> {
-            DietConfig.SERVER.initializedFoodOverrides = false;
-        });
-    }
-}
 
+  public static void setup() {
+    SpectreConfigLoader.add(SpectreConfig.Type.CLIENT, DietConfig.CLIENT_SPEC, DietConstants.MOD_ID);
+    SpectreConfig cfg =
+        SpectreConfigLoader.add(SpectreConfig.Type.SERVER, DietConfig.SERVER_SPEC, DietConstants.MOD_ID);
+    cfg.addLoadListener((config, flag) -> DietConfig.SERVER.initializedFoodOverrides = false);
+  }
+}
