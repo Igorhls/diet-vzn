@@ -23,7 +23,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.util.DietColor;
@@ -114,39 +113,34 @@ public class DietGroups extends SimpleJsonResourceReloadListener {
                        @Nonnull ResourceManager resourceManager,
                        @Nonnull ProfilerFiller profilerFiller) {
     Map<String, DietGroup.Builder> map = new HashMap<>();
-
     for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
-      ResourceLocation resourcelocation = entry.getKey();
-
-      if (resourcelocation.getNamespace().equals(DietConstants.MOD_ID)) {
-
-        try {
-          buildGroup(map.computeIfAbsent(resourcelocation.getPath(), DietGroup.Builder::new),
-              GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-        } catch (IllegalArgumentException | JsonParseException e) {
-          DietConstants.LOG.error("Parsing error loading diet group {}", resourcelocation, e);
-        }
+      if (entry.getKey().getNamespace().equals(DietConstants.MOD_ID)) {
+        this.addGroup(map, entry.getKey(), entry.getValue());
       }
     }
-
     for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
-      ResourceLocation resourcelocation = entry.getKey();
-
-      if (resourcelocation.getPath().startsWith("_") ||
-          resourcelocation.getNamespace().equals(DietConstants.MOD_ID)) {
-        continue;
-      }
-
-      try {
-        buildGroup(map.computeIfAbsent(resourcelocation.getPath(), DietGroup.Builder::new),
-            GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-      } catch (IllegalArgumentException | JsonParseException e) {
-        DietConstants.LOG.error("Parsing error loading diet group {}", resourcelocation, e);
+      ResourceLocation id = entry.getKey();
+      if (!id.getPath().startsWith("_") && !id.getNamespace().equals(DietConstants.MOD_ID)) {
+        this.addGroup(map, id, entry.getValue());
       }
     }
     groups = map.entrySet().stream()
         .collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, entry -> entry.getValue().build()));
     DietConstants.LOG.info("Loaded {} diet groups", map.size());
+  }
+
+  /**
+   * Reads the file into a separate builder first, so that a file with errors is skipped as a whole
+   * and the others still load.
+   */
+  private void addGroup(Map<String, DietGroup.Builder> map, ResourceLocation id, JsonElement json) {
+    try {
+      JsonObject element = GsonHelper.convertToJsonObject(json, "top element");
+      this.buildGroup(new DietGroup.Builder(id.getPath()), element);
+      this.buildGroup(map.computeIfAbsent(id.getPath(), DietGroup.Builder::new), element);
+    } catch (RuntimeException e) {
+      DietConstants.LOG.error("Skipping diet group {} because it has errors", id, e);
+    }
   }
 
   private void buildGroup(DietGroup.Builder builder, JsonObject topElement) {

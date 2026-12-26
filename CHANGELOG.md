@@ -5,6 +5,27 @@ Changes in Diet VZN Edition, for Minecraft 1.21.1. The history of the original m
 
 Issue numbers refer to the original repository.
 
+## [1.0.4+1.21.1] - 2026.12.26
+### Added
+- Added a message when the diet starts to cause a harmful effect, with the groups behind it. It can be
+  turned off with the new `warnHarmfulEffects` server option
+  ([#166](https://github.com/illusivesoulworks/diet/issues/166), [#178](https://github.com/illusivesoulworks/diet/issues/178))
+- Added the `diet:excluded` item tag for foods that should not get groups from their recipe, needed to
+  take a food out of a group ([#227](https://github.com/illusivesoulworks/diet/issues/227))
+### Changed
+- Effects from the diet now show their icon on the screen
+- Bonuses from the diet are no longer saved with the player, so they do not stay after the mod is removed
+### Fixed
+- Fixed food not counting when another mod feeds it to the player
+- Fixed cakes and other placed foods not counting after returning from the End
+- Fixed players going back to the default suite after dying or rejoining
+- Fixed the diet dropping at once after `/diet resume` or leaving creative mode
+- Fixed the diet button missing from the Curios inventory
+  ([#194](https://github.com/illusivesoulworks/diet/issues/194))
+- Fixed a datapack file or a `foodOverrides` entry with an invalid name breaking everything else. It is
+  now skipped with an error in the log
+- Fixed the missing text of `/diet subtract`
+
 ## [1.0.3+1.21.1] - 2026.12.26
 ### Added
 - Added food groups for maple syrup from Ecologics, which also makes its cookies, pies and other foods

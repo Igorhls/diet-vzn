@@ -2,6 +2,7 @@ package com.illusivesoulworks.diet.client;
 
 import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.client.screen.DynamicButton;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,8 +25,8 @@ public class DietNeoForgeClient {
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
 
-      if (event.getScreen() instanceof InventoryScreen screen) {
-        DynamicButton button = DietClientEvents.getButton(screen);
+      if (event.getScreen() instanceof InventoryScreen || isCuriosScreen(event.getScreen())) {
+        DynamicButton button = DietClientEvents.getButton(event.getScreen());
 
         if (button != null) {
           event.addListener(button);
@@ -36,6 +37,12 @@ public class DietNeoForgeClient {
     @SubscribeEvent
     public static void onScreenRender(ScreenEvent.Render.Post event) {
       DietClientEvents.renderEffectsTooltip(event.getScreen(), event.getGuiGraphics());
+    }
+
+    // Compared by name because Curios is optional, its package depends on the version
+    private static boolean isCuriosScreen(Screen screen) {
+      String name = screen.getClass().getName();
+      return name.startsWith("top.theillusivec4.curios.") && name.endsWith(".CuriosScreen");
     }
 
     @SubscribeEvent

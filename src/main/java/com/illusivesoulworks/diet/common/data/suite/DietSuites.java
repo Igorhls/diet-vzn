@@ -23,7 +23,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.type.IDietAttribute;
@@ -101,26 +100,36 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
   protected void apply(@Nonnull Map<ResourceLocation, JsonElement> object, @Nonnull ResourceManager resourceManager, @Nonnull ProfilerFiller profilerFiller) {
     Map<String, DietSuite.Builder> map = new HashMap<>();
     this.uuidSuffix = 0;
-    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-      ResourceLocation resourcelocation = entry2.getKey();
-      if (!resourcelocation.getNamespace().equals("diet")) continue;
-      try {
-        this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
-      } catch (JsonParseException | IllegalArgumentException e) {
-        DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
+    for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
+      if (entry.getKey().getNamespace().equals(DietConstants.MOD_ID)) {
+        this.addSuite(map, entry.getKey(), entry.getValue());
       }
     }
-    for (Map.Entry<ResourceLocation, JsonElement> entry2 : object.entrySet()) {
-      ResourceLocation resourcelocation = entry2.getKey();
-      if (resourcelocation.getPath().startsWith("_") || resourcelocation.getNamespace().equals("diet")) continue;
-      try {
-        this.buildSuite(map.computeIfAbsent(resourcelocation.getPath(), DietSuite.Builder::new), GsonHelper.convertToJsonObject(entry2.getValue(), "top element"));
-      } catch (JsonParseException | IllegalArgumentException e) {
-        DietConstants.LOG.error("Parsing error loading diet suite {}", resourcelocation, e);
+    for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
+      ResourceLocation id = entry.getKey();
+      if (!id.getPath().startsWith("_") && !id.getNamespace().equals(DietConstants.MOD_ID)) {
+        this.addSuite(map, id, entry.getValue());
       }
     }
     this.suites = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, entry -> entry.getValue().build()));
     DietConstants.LOG.info("Loaded {} diet suites", map.size());
+  }
+
+  /**
+   * Reads the file into a separate builder first, so that a file with errors is skipped as a whole
+   * and the others still load.
+   */
+  private void addSuite(Map<String, DietSuite.Builder> map, ResourceLocation id, JsonElement json) {
+    int suffix = this.uuidSuffix;
+    try {
+      JsonObject element = GsonHelper.convertToJsonObject(json, "top element");
+      this.buildSuite(new DietSuite.Builder(id.getPath()), element);
+      this.uuidSuffix = suffix;
+      this.buildSuite(map.computeIfAbsent(id.getPath(), DietSuite.Builder::new), element);
+    } catch (RuntimeException e) {
+      this.uuidSuffix = suffix;
+      DietConstants.LOG.error("Skipping diet suite {} because it has errors", id, e);
+    }
   }
 
   private void buildSuite(DietSuite.Builder builder, JsonObject topElement) {

@@ -76,6 +76,9 @@ Use `"replace": true` in a suite to discard the default groups and effects inste
 Foods without a group get one from their recipe ingredients. Adding a food to a group tag turns that
 off for the food, so tag it with every group it should have.
 
+To take a food out of a group, use `remove` in the group tag and add the food to
+`data/diet/tags/item/excluded.json`, or it gets the group back from its recipe.
+
 The [wiki of the original mod](https://github.com/illusivesoulworks/diet/wiki) has more details about
 groups and effects.
 

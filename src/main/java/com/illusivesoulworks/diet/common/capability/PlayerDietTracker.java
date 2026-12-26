@@ -33,6 +33,7 @@ import com.illusivesoulworks.diet.common.data.effect.DietEffectsInfo;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.illusivesoulworks.diet.common.data.suite.DietSuites;
 import com.illusivesoulworks.diet.common.util.DietResult;
+import com.illusivesoulworks.diet.common.util.PlayerSensitive;
 import com.illusivesoulworks.diet.platform.Services;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,10 +46,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -69,6 +73,11 @@ public class PlayerDietTracker implements IDietTracker {
   private int prevFood = 0;
   private ItemStack captured = ItemStack.EMPTY;
   private boolean firstTick = true;
+  private float savedHealth = 0.0f;
+  private ItemStack eating = ItemStack.EMPTY;
+  private Item countedItem = null;
+  private int countedTick = -1;
+  private Set<Holder<MobEffect>> harmfulEffects = new HashSet<>();
 
   public PlayerDietTracker(Player player) {
     this.player = player;
@@ -93,22 +102,29 @@ public class PlayerDietTracker implements IDietTracker {
   @Override
   public void tick() {
     if (!this.player.level().isClientSide()) {
+      // The game reuses the food data of the old player after leaving the End
+      ((PlayerSensitive) this.player.getFoodData()).setPlayer(this.player);
+      boolean refresh = this.firstTick || this.player.tickCount % 80 == 0;
+      float healthToRestore = 0.0f;
       if (this.firstTick) {
         this.firstTick = false;
+        // The bonus health is not saved, so the game cut the health to the maximum without it
+        if (this.player.isAlive() && this.player.getHealth() >= this.player.getMaxHealth()) {
+          healthToRestore = this.savedHealth;
+        }
         this.sync();
         if (this.player instanceof ServerPlayer sp) {
           DietGroups.SERVER.sync(sp);
           DietSuites.SERVER.sync(sp);
         }
       }
-      if (!this.player.isCreative() && this.active) {
-        int currentFood = this.player.getFoodData().getFoodLevel();
-        if (currentFood < this.prevFood && !Services.EVENT.fireApplyDecayEvent(this.player)) {
-          this.decay(this.prevFood - currentFood);
-        }
-        this.prevFood = currentFood;
+      int currentFood = this.player.getFoodData().getFoodLevel();
+      if (!this.player.isCreative() && this.active && currentFood < this.prevFood
+          && !Services.EVENT.fireApplyDecayEvent(this.player)) {
+        this.decay(this.prevFood - currentFood);
       }
-      if (this.player.tickCount % 80 == 0) {
+      this.prevFood = currentFood;
+      if (refresh) {
         for (Map.Entry<Holder<Attribute>, Set<ResourceLocation>> entry : this.activeModifiers.entrySet()) {
           AttributeInstance att = this.player.getAttribute(entry.getKey());
           if (att == null) continue;
@@ -119,6 +135,11 @@ public class PlayerDietTracker implements IDietTracker {
         this.activeModifiers.clear();
         if (this.active) {
           this.applyEffects();
+        } else {
+          this.harmfulEffects.clear();
+        }
+        if (healthToRestore > this.player.getHealth()) {
+          this.player.setHealth(healthToRestore);
         }
       }
     }
@@ -221,6 +242,7 @@ public class PlayerDietTracker implements IDietTracker {
       return;
     }
     DietEffectsInfo info = new DietEffectsInfo();
+    Set<Holder<MobEffect>> harmful = new HashSet<>();
     DietSuites.getSuite(this.player.level(), this.suite).ifPresent(suite -> {
       for (IDietEffect effect : suite.getEffects()) {
         boolean match = true;
@@ -240,21 +262,47 @@ public class PlayerDietTracker implements IDietTracker {
           AttributeInstance att = this.player.getAttribute(attribute.getAttribute());
           AttributeModifier mod = new AttributeModifier(effect.getId(), attribute.getBaseAmount() + (double) (multiplier - 1) * attribute.getIncrement(), attribute.getOperation());
           if (att == null || att.hasModifier(effect.getId())) continue;
-          att.addPermanentModifier(mod);
+          att.addTransientModifier(mod);
           this.activeModifiers.computeIfAbsent(attribute.getAttribute(), k -> new HashSet<>()).add(effect.getId());
           info.addModifier(attribute.getAttribute().value(), mod);
         }
         for (IDietStatusEffect statusEffect : effect.getStatusEffects()) {
           int duration = EFFECT_DURATION.getOrDefault(statusEffect.getEffect(), 100);
-          MobEffectInstance instance = new MobEffectInstance(statusEffect.getEffect(), duration, statusEffect.getBasePower() + (multiplier - 1) * statusEffect.getIncrement(), true, false);
+          MobEffectInstance instance = new MobEffectInstance(statusEffect.getEffect(), duration, statusEffect.getBasePower() + (multiplier - 1) * statusEffect.getIncrement(), true, false, true);
           this.player.addEffect(instance);
           info.addEffect(instance);
+          if (statusEffect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+            harmful.add(statusEffect.getEffect());
+            if (!this.harmfulEffects.contains(statusEffect.getEffect())) {
+              this.warn(instance, effect.getConditions());
+            }
+          }
         }
       }
     });
+    this.harmfulEffects = harmful;
     if (this.player instanceof ServerPlayer sp) {
       Services.NETWORK.sendEffectsInfoS2C(sp, info);
     }
+  }
+
+  private void warn(MobEffectInstance effect, List<IDietCondition> conditions) {
+    if (!DietConfig.SERVER.warnHarmfulEffects.get() || !(this.player instanceof ServerPlayer sp)) {
+      return;
+    }
+    MutableComponent name = Component.translatable(effect.getDescriptionId());
+    if (effect.getAmplifier() > 0) {
+      name.append(" ").append(Component.translatable("potion.potency." + effect.getAmplifier()));
+    }
+    MutableComponent groups = Component.empty();
+    List<String> names = conditions.stream().flatMap(condition -> condition.getGroups().stream())
+        .distinct().sorted().toList();
+    for (int i = 0; i < names.size(); i++) {
+      groups.append(i > 0 ? ", " : "")
+          .append(Component.translatable("groups.diet." + names.get(i) + ".name"));
+    }
+    Component message = Component.translatable("message.diet.harmful_effect", name, groups);
+    sp.displayClientMessage(message, true);
   }
 
   private void decay(int foodDiff) {
@@ -337,6 +385,36 @@ public class PlayerDietTracker implements IDietTracker {
     return this.captured;
   }
 
+  /**
+   * Remembers the food that is about to be eaten, so that it counts even when another mod feeds the
+   * player without finishing the use of the item.
+   */
+  public void startEating(ItemStack stack) {
+    this.eating = this.captured.isEmpty() ? stack.copy() : ItemStack.EMPTY;
+  }
+
+  public void finishEating() {
+    if (!this.eating.isEmpty()) {
+      ItemStack stack = this.eating;
+      this.eating = ItemStack.EMPTY;
+      this.countedItem = stack.getItem();
+      this.countedTick = this.player.tickCount;
+      this.consume(stack);
+    }
+  }
+
+  /**
+   * Counts a food whose use has finished, unless it was already counted when it was eaten.
+   */
+  public void finishUsing(ItemStack stack) {
+    boolean counted =
+        this.countedItem == stack.getItem() && this.countedTick == this.player.tickCount;
+    this.countedItem = null;
+    if (!counted) {
+      this.consume(stack);
+    }
+  }
+
   @Override
   public void addEaten(Item item) {
     this.eatenFood.add(item);
@@ -359,19 +437,9 @@ public class PlayerDietTracker implements IDietTracker {
     for (Map.Entry<String, Float> group : this.getValues().entrySet()) {
       tag.putFloat(group.getKey(), group.getValue());
     }
+    tag.putString("Suite", this.suite);
+    tag.putFloat("Health", this.player.getHealth());
     ListTag list = new ListTag();
-    for (Map.Entry<Holder<Attribute>, Set<ResourceLocation>> modifier : this.getModifiers().entrySet()) {
-      CompoundTag attributeTag = new CompoundTag();
-      attributeTag.putString("AttributeName", modifier.getKey().unwrapKey().map(k -> k.location().toString()).orElse(""));
-      ListTag ids = new ListTag();
-      for (ResourceLocation id : modifier.getValue()) {
-        ids.add(StringTag.valueOf(id.toString()));
-      }
-      attributeTag.put("IDs", ids);
-      list.add(attributeTag);
-    }
-    tag.put("Modifiers", list);
-    list = new ListTag();
     for (Item item : this.getEaten()) {
       ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
       list.add(StringTag.valueOf(Objects.requireNonNull(rl).toString()));
@@ -382,6 +450,12 @@ public class PlayerDietTracker implements IDietTracker {
 
   @Override
   public void load(CompoundTag tag) {
+    String savedSuite = tag.getString("Suite");
+    // The datapack with the suite may have been removed
+    if (DietSuites.getSuite(this.player.level(), savedSuite).isPresent()) {
+      this.setSuite(savedSuite);
+    }
+    this.savedHealth = tag.getFloat("Health");
     Map<String, Float> groups = new HashMap<>();
     DietSuites.getSuite(this.player.level(), this.suite).ifPresent(suite -> {
       for (IDietGroup group : suite.getGroups()) {
@@ -390,6 +464,7 @@ public class PlayerDietTracker implements IDietTracker {
         groups.put(name, Mth.clamp(amount, 0.0f, 1.0f));
       }
     });
+    // Until 1.0.3 the bonuses were saved with the player, this list is needed to remove them
     ListTag list = tag.getList("Modifiers", 10);
     Map<Holder<Attribute>, Set<ResourceLocation>> modifiers = new HashMap<>();
     for (int i = 0; i < list.size(); i++) {
@@ -421,6 +496,7 @@ public class PlayerDietTracker implements IDietTracker {
   public void copy(Player oldPlayer, boolean wasDeath) {
     Services.CAPABILITY.get(this.player).ifPresent(diet -> Services.CAPABILITY.get(oldPlayer).ifPresent(originalDiet -> {
       Map<String, Float> originalValues = originalDiet.getValues();
+      diet.setSuite(originalDiet.getSuite());
       DietSuites.getSuite(this.player.level(), this.suite).ifPresent(suite -> {
         for (IDietGroup group : suite.getGroups()) {
           String id = group.getName();

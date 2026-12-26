@@ -23,7 +23,7 @@ public class DietNeoForgeEvents {
       ItemStack stack = event.getItem();
 
       if (stack.has(DataComponents.FOOD)) {
-        player.getData(DietAttachments.DIET_TRACKER).consume(stack);
+        player.getData(DietAttachments.DIET_TRACKER).finishUsing(stack);
       }
     }
   }

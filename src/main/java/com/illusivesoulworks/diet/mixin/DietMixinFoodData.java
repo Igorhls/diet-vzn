@@ -19,6 +19,7 @@ package com.illusivesoulworks.diet.mixin;
 
 import com.illusivesoulworks.diet.common.util.DietRegeneration;
 import com.illusivesoulworks.diet.common.util.PlayerSensitive;
+import com.illusivesoulworks.diet.platform.DietAttachments;
 import com.illusivesoulworks.diet.platform.Services;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
@@ -48,6 +49,10 @@ public class DietMixinFoodData implements PlayerSensitive {
     if (food.nutrition() > 0) {
       // Absolute saturation back to the modifier that the diet values are based on
       this.diet$consumeCaptured(food.nutrition(), food.saturation() / (food.nutrition() * 2.0f));
+    }
+
+    if (this.diet_player != null && !this.diet_player.level().isClientSide()) {
+      this.diet_player.getData(DietAttachments.DIET_TRACKER).finishEating();
     }
   }
 

@@ -59,6 +59,8 @@ public interface IRegistryService {
 
   boolean isSpecialFood(ItemStack stack);
 
+  boolean isExcluded(ItemStack stack);
+
   Collection<Item> getItems();
 
   Collection<Item> getTagItems(TagKey<Item> tagKey);

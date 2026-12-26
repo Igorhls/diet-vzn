@@ -156,6 +156,11 @@ public class DietEffect implements IDietEffect {
     }
 
     @Override
+    public Set<String> getGroups() {
+      return this.groups;
+    }
+
+    @Override
     public MatchMethod getMatchMethod() {
       return this.match;
     }
