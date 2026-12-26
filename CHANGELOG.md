@@ -5,6 +5,16 @@ Changes in Diet VZN Edition, for Minecraft 1.21.1. The history of the original m
 
 Issue numbers refer to the original repository.
 
+## [1.1.0+1.21.1] - Unreleased
+### Added
+- Added support for [Thaumaturge](https://www.curseforge.com/minecraft/mc-mods/thaumaturge):
+  - Its foods have groups
+  - Flux Taint slowly lowers every diet group and halves what you gain from food
+  - Flux Taint lasts half as long with fruits, grains, proteins and vegetables at 50% or more
+- Added server options for each part of it: `taintDietLoss`, `taintGainPenalty`,
+  `taintDurationReduction`, `balancedDietMinimum` and `balancedDietGroups`
+- Added the `diet:taint` mob effect tag, to give other effects the same behavior
+
 ## [1.0.4+1.21.1] - 2026.12.26
 ### Added
 - Added a message when the diet starts to cause a harmful effect, with the groups behind it. It can be

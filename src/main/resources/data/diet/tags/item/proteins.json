@@ -1491,6 +1491,34 @@
       "required": false
     },
     {
+      "id": "thaumaturge:brain",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_beef",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_chicken",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_fish",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_mutton",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_pork",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:chunk_rabbit",
+      "required": false
+    },
+    {
       "id": "thermal:peanut",
       "required": false
     },

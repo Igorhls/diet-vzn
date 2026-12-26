@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DietMixinFoodData",
+    "DietMixinLivingEntity",
     "DietMixinPlayer",
     "DietMixinServerPlayerGameMode"
   ],

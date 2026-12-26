@@ -54,6 +54,8 @@ the config files:
 | Gain, decay, color, icon, order and default value of a group | `data/<namespace>/diet/groups/<group>.json` |
 | Active groups and their effects | `data/<namespace>/diet/suites/builtin.json` |
 | Death penalty, group penalties, food overrides and overeating | `diet-server.toml` |
+| Taint and balanced diet | `diet-server.toml` |
+| Effects that count as taint | mob effect tag `data/diet/tags/mob_effect/taint.json` |
 | Inventory button, text color and food tooltips | `diet-client.toml` |
 
 Files in your own namespace are merged with the defaults, so you only need the values you want to
@@ -81,6 +83,17 @@ To take a food out of a group, use `remove` in the group tag and add the food to
 
 The [wiki of the original mod](https://github.com/illusivesoulworks/diet/wiki) has more details about
 groups and effects.
+
+## Thaumaturge
+
+With [Thaumaturge](https://www.curseforge.com/minecraft/mc-mods/thaumaturge) installed, the taint also
+affects what you eat. While you have Flux Taint:
+
+- Every group loses 6% per minute.
+- Food gives half of its usual diet gains.
+
+A balanced diet protects you: with fruits, grains, proteins and vegetables at 50% or more, Flux Taint
+lasts half as long. Set the options that start with `taint` to `0` to turn off each part.
 
 ## Commands
 
@@ -112,7 +125,7 @@ Forestry: Community Edition, Gilded Ingot, Integrated Dynamics, Let's Do (Bakery
 Brewery, Candlelight, Farm & Charm, HerbalBrews, Meadow, Vinery and WilderNature), Mowzie's Mobs,
 My Nether's Delight, Neapolitan, Ocean's Delight, Pam's HarvestCraft 2 (Crops, Food Core,
 Food Extended and Trees), PneumaticCraft: Repressurized, Project: Vibrant Journeys, Quark,
-Silent Gear, Supplementaries, The Undergarden, Upgrade Aquatic and Wyrmroost.
+Silent Gear, Supplementaries, Thaumaturge, The Undergarden, Upgrade Aquatic and Wyrmroost.
 
 Most of this list comes from the original Diet, so a food added recently by one of these mods may be
 missing. Other mods work too when their foods use the common `c:` tags or are crafted from foods that

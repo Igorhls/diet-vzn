@@ -55,5 +55,16 @@
   "gui.diet.config.allowOvereating.description": "If enabled, food eaten with a full hunger bar also increases diet groups.",
   "message.diet.harmful_effect": "Your diet is causing %s (%s)",
   "gui.diet.config.warnHarmfulEffects.name": "Warn about harmful effects",
-  "gui.diet.config.warnHarmfulEffects.description": "If enabled, players get a message when their diet starts to cause a harmful effect."
+  "gui.diet.config.warnHarmfulEffects.description": "If enabled, players get a message when their diet starts to cause a harmful effect.",
+  "message.diet.taint": "%s is spoiling your diet",
+  "gui.diet.config.taintDietLoss.name": "Diet loss from taint",
+  "gui.diet.config.taintDietLoss.description": "The percentage that each diet group loses per minute under a taint effect, such as Flux Taint from Thaumaturge.",
+  "gui.diet.config.taintGainPenalty.name": "Gain penalty from taint",
+  "gui.diet.config.taintGainPenalty.description": "The percentage reduction in diet gains from food under a taint effect.",
+  "gui.diet.config.taintDurationReduction.name": "Taint resistance from a balanced diet",
+  "gui.diet.config.taintDurationReduction.description": "The percentage reduction in the duration of taint effects with a balanced diet.",
+  "gui.diet.config.balancedDietMinimum.name": "Balanced diet minimum",
+  "gui.diet.config.balancedDietMinimum.description": "The minimum percentage of each required group for a balanced diet.",
+  "gui.diet.config.balancedDietGroups.name": "Balanced diet groups",
+  "gui.diet.config.balancedDietGroups.description": "The diet groups needed for a balanced diet."
 }

@@ -19,6 +19,7 @@ package com.illusivesoulworks.diet.common.capability;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.DietApi;
 import com.illusivesoulworks.diet.api.type.IDietAttribute;
 import com.illusivesoulworks.diet.api.type.IDietCondition;
@@ -43,6 +44,7 @@ import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -50,6 +52,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -64,6 +67,10 @@ import net.minecraft.world.item.ItemStack;
 
 public class PlayerDietTracker implements IDietTracker {
   private static final Map<Holder<MobEffect>, Integer> EFFECT_DURATION = new HashMap<>();
+  private static final TagKey<MobEffect> TAINT = TagKey.create(Registries.MOB_EFFECT,
+      ResourceLocation.fromNamespaceAndPath(DietConstants.MOD_ID, "taint"));
+  private static final int TAINT_INTERVAL = 40;
+  private static final int TAINT_WARNING_COOLDOWN = 1200;
   private final Player player;
   private final Map<String, Float> values = new HashMap<>();
   private final Map<Holder<Attribute>, Set<ResourceLocation>> activeModifiers = new HashMap<>();
@@ -78,6 +85,8 @@ public class PlayerDietTracker implements IDietTracker {
   private Item countedItem = null;
   private int countedTick = -1;
   private Set<Holder<MobEffect>> harmfulEffects = new HashSet<>();
+  private int taintTicks = 0;
+  private int taintWarningCooldown = 0;
 
   public PlayerDietTracker(Player player) {
     this.player = player;
@@ -124,6 +133,7 @@ public class PlayerDietTracker implements IDietTracker {
         this.decay(this.prevFood - currentFood);
       }
       this.prevFood = currentFood;
+      this.tickTaint();
       if (refresh) {
         for (Map.Entry<Holder<Attribute>, Set<ResourceLocation>> entry : this.activeModifiers.entrySet()) {
           AttributeInstance att = this.player.getAttribute(entry.getKey());
@@ -143,6 +153,80 @@ public class PlayerDietTracker implements IDietTracker {
         }
       }
     }
+  }
+
+  private MobEffectInstance getTaint() {
+    for (MobEffectInstance effect : this.player.getActiveEffects()) {
+      if (effect.getEffect().is(TAINT)) {
+        return effect;
+      }
+    }
+    return null;
+  }
+
+  private void tickTaint() {
+    if (this.taintWarningCooldown > 0) {
+      this.taintWarningCooldown--;
+    }
+    int loss = DietConfig.SERVER.taintDietLoss.get();
+    int penalty = DietConfig.SERVER.taintGainPenalty.get();
+    if (!this.active || this.player.isCreative() || (loss == 0 && penalty == 0)) {
+      return;
+    }
+    MobEffectInstance taint = this.getTaint();
+    if (taint == null) {
+      return;
+    }
+    if (this.taintWarningCooldown == 0 && DietConfig.SERVER.warnHarmfulEffects.get()
+        && this.player instanceof ServerPlayer sp) {
+      Component message = Component.translatable("message.diet.taint",
+          Component.translatable(taint.getDescriptionId()));
+      sp.displayClientMessage(message, true);
+    }
+    this.taintWarningCooldown = TAINT_WARNING_COOLDOWN;
+    // Short exposures add up, so the count is kept when the effect ends
+    if (++this.taintTicks < TAINT_INTERVAL) {
+      return;
+    }
+    this.taintTicks = 0;
+    if (loss == 0 || Services.EVENT.fireApplyDecayEvent(this.player)) {
+      return;
+    }
+    float amount = loss / 100.0f * TAINT_INTERVAL / 1200.0f;
+    Map<String, Float> updated = new HashMap<>();
+    for (String name : DietSuites.getGroupNames(this.player.level(), this.suite)) {
+      float value = this.getValue(name);
+      if (value > 0.0f) {
+        updated.put(name, Math.max(0.0f, value - amount));
+      }
+    }
+    if (!updated.isEmpty()) {
+      this.values.putAll(updated);
+      this.sync(this.suite, updated);
+    }
+  }
+
+  /**
+   * Shortens a taint effect that is about to be added to a player with a balanced diet.
+   */
+  public MobEffectInstance resistTaint(MobEffectInstance effect) {
+    int reduction = DietConfig.SERVER.taintDurationReduction.get();
+    if (reduction == 0 || !this.active || !effect.getEffect().is(TAINT)
+        || effect.isInfiniteDuration() || !this.isBalanced()) {
+      return effect;
+    }
+    int duration = Math.max(1, Math.round(effect.getDuration() * (100 - reduction) / 100.0f));
+    return new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier(),
+        effect.isAmbient(), effect.isVisible(), effect.showIcon());
+  }
+
+  private boolean isBalanced() {
+    float minimum = DietConfig.SERVER.balancedDietMinimum.get() / 100.0f;
+    Set<String> groups =
+        new HashSet<>(DietSuites.getGroupNames(this.player.level(), this.suite));
+    groups.retainAll(new HashSet<>(DietConfig.SERVER.balancedDietGroups.get()));
+    return !groups.isEmpty()
+        && groups.stream().allMatch(name -> this.getValue(name) >= minimum);
   }
 
   private boolean canGainFromFood() {
@@ -333,6 +417,8 @@ public class PlayerDietTracker implements IDietTracker {
     Map<IDietGroup, Float> entries = result.get();
     Map<String, Float> applied = new HashMap<>();
     Set<String> suiteGroups = DietSuites.getGroupNames(this.player.level(), this.suite);
+    float scale = this.getTaint() == null ? 1.0f
+        : 1.0f - DietConfig.SERVER.taintGainPenalty.get() / 100.0f;
     for (Map.Entry<IDietGroup, Float> entry : entries.entrySet()) {
       IDietGroup group = entry.getKey();
       String name = group.getName();
@@ -341,7 +427,7 @@ public class PlayerDietTracker implements IDietTracker {
       }
       // Groups added by a datapack reload have no value yet
       float current = this.values.getOrDefault(name, group.getDefaultValue());
-      float value = Mth.clamp(entry.getValue() + current, 0.0f, 1.0f);
+      float value = Mth.clamp(entry.getValue() * scale + current, 0.0f, 1.0f);
       this.values.put(name, value);
       applied.put(name, value);
     }
