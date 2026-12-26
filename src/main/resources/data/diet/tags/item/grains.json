@@ -678,6 +678,38 @@
     {
       "id": "xercamod:sweet_berry_pie",
       "required": false
+    },
+    {
+      "id": "meetyourfight:aether_glazed_cupcake",
+      "required": false
+    },
+    {
+      "id": "minecolonies:bread_dough",
+      "required": false
+    },
+    {
+      "id": "minecolonies:cake_batter",
+      "required": false
+    },
+    {
+      "id": "minecolonies:chorus_bread",
+      "required": false
+    },
+    {
+      "id": "minecolonies:cookie_dough",
+      "required": false
+    },
+    {
+      "id": "minecolonies:golden_bread",
+      "required": false
+    },
+    {
+      "id": "minecolonies:milky_bread",
+      "required": false
+    },
+    {
+      "id": "minecolonies:sugary_bread",
+      "required": false
     }
   ]
 }

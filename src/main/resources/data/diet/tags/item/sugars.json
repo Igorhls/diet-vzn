@@ -900,6 +900,14 @@
     {
       "id": "xercamod:sweet_berry_pie",
       "required": false
+    },
+    {
+      "id": "peculiars:passionfruit_cake",
+      "required": false
+    },
+    {
+      "id": "peculiars:yucca_cake",
+      "required": false
     }
   ]
 }

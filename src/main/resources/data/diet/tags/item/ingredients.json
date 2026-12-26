@@ -13,7 +13,7 @@
       "required": false
     },
     {
-      "id": "#c:cobblestone",
+      "id": "#c:cobblestones",
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "required": false
     },
     {
-      "id": "#c:glass",
+      "id": "#c:glass_blocks",
       "required": false
     },
     {
@@ -49,15 +49,15 @@
       "required": false
     },
     {
-      "id": "#c:gravel",
+      "id": "#c:gravels",
       "required": false
     },
     {
-      "id": "#c:gunpowder",
+      "id": "#c:gunpowders",
       "required": false
     },
     {
-      "id": "#c:heads",
+      "id": "#minecraft:skulls",
       "required": false
     },
     {
@@ -65,7 +65,7 @@
       "required": false
     },
     {
-      "id": "#c:leather",
+      "id": "#c:leathers",
       "required": false
     },
     {
@@ -73,7 +73,7 @@
       "required": false
     },
     {
-      "id": "#c:netherrack",
+      "id": "#c:netherracks",
       "required": false
     },
     {
@@ -81,7 +81,7 @@
       "required": false
     },
     {
-      "id": "#c:obsidian",
+      "id": "#c:obsidians",
       "required": false
     },
     {
@@ -93,19 +93,15 @@
       "required": false
     },
     {
-      "id": "#c:sand",
+      "id": "#c:sands",
       "required": false
     },
     {
-      "id": "#c:shears",
+      "id": "#c:tools/shear",
       "required": false
     },
     {
-      "id": "#c:stained_glass",
-      "required": false
-    },
-    {
-      "id": "#c:stone",
+      "id": "#c:stones",
       "required": false
     },
     {
@@ -177,7 +173,7 @@
       "required": false
     },
     {
-      "id": "#minecraft:music_discs",
+      "id": "#c:music_discs",
       "required": false
     },
     {

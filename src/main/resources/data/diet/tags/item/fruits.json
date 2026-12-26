@@ -5,11 +5,11 @@
       "required": false
     },
     {
-      "id": "#c:foods/berries",
+      "id": "#c:foods/berry",
       "required": false
     },
     {
-      "id": "#c:foods/fruits",
+      "id": "#c:foods/fruit",
       "required": false
     },
     {
@@ -37,7 +37,7 @@
       "required": false
     },
     {
-      "id": "apricot",
+      "id": "croptopia:apricot",
       "required": false
     },
     {
