@@ -17,7 +17,6 @@
 
 package com.illusivesoulworks.diet.client.screen;
 
-import com.google.common.collect.Lists;
 import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.type.IDietSuite;
@@ -116,7 +115,7 @@ public class DietScreen extends Screen {
       Services.CAPABILITY.get(player).ifPresent(diet -> DietSuites.getSuite(this.minecraft.level, diet.getSuite()).ifPresent(suite -> {
         int y = this.height / 2 - this.ySize / 2 + 25;
         int x = this.width / 2 - this.xSize / 2 + 10;
-        MutableComponent tooltipText = null;
+        List<Component> tooltips = List.of();
         for (IDietGroup group : suite.getGroups()) {
           guiGraphics.item(group.getIcon().getDefaultInstance(), x, y - 5);
           MutableComponent text = Component.translatable("groups.diet." + group.getName() + ".name");
@@ -129,6 +128,13 @@ public class DietScreen extends Screen {
           if (percent > 0) {
             int texWidth = percent + 1;
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x + 90, y + 2, 20.0f, 5.0f, texWidth, 5, 256, 256, opaqueColor);
+          }
+          for (float mark : DietTooltip.getMarks(suite, group.getName())) {
+            int markX = x + 90 + Math.round(mark * 100.0f);
+            guiGraphics.fill(markX, y + 1, markX + 1, y + 8, 0xFF202020);
+          }
+          if (mouseX >= x + 90 && mouseX < x + 192 && mouseY >= y && mouseY < y + 9) {
+            tooltips = DietTooltip.getGroupEffects(suite, group.getName());
           }
           int xPos = x + 200;
           int yPos = y + 1;
@@ -143,13 +149,12 @@ public class DietScreen extends Screen {
           if (mouseX >= x && mouseX <= upperX && mouseY >= lowerY && mouseY <= upperY) {
             String key = "groups.diet." + group.getName() + ".tooltip";
             if (Language.getInstance().has(key)) {
-              tooltipText = Component.translatable(key);
+              tooltips = List.of(Component.translatable(key));
             }
           }
           y += 20;
         }
-        if (tooltipText != null) {
-          List<Component> tooltips = Lists.newArrayList(tooltipText);
+        if (!tooltips.isEmpty()) {
           guiGraphics.setComponentTooltipForNextFrame(this.font, tooltips, mouseX, mouseY);
         }
       }));

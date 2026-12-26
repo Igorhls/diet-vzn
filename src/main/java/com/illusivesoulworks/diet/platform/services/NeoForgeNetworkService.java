@@ -22,8 +22,11 @@ import com.illusivesoulworks.diet.common.network.server.SPacketActivate;
 import com.illusivesoulworks.diet.common.network.server.SPacketDiet;
 import com.illusivesoulworks.diet.common.network.server.SPacketEaten;
 import com.illusivesoulworks.diet.common.network.server.SPacketEffectsInfo;
+import com.illusivesoulworks.diet.common.network.server.SPacketFoods;
 import com.illusivesoulworks.diet.common.network.server.SPacketGroups;
+import com.illusivesoulworks.diet.common.network.server.SPacketRecentFoods;
 import com.illusivesoulworks.diet.common.network.server.SPacketSuites;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
@@ -60,5 +63,15 @@ public class NeoForgeNetworkService implements INetworkService {
   @Override
   public void sendDietSuitesS2C(ServerPlayer player, CompoundTag suites) {
     PacketDistributor.sendToPlayer(player, new SPacketSuites(suites));
+  }
+
+  @Override
+  public void sendDietFoodsS2C(ServerPlayer player, CompoundTag foods) {
+    PacketDistributor.sendToPlayer(player, new SPacketFoods(foods));
+  }
+
+  @Override
+  public void sendRecentFoodsS2C(ServerPlayer player, List<Item> items) {
+    PacketDistributor.sendToPlayer(player, new SPacketRecentFoods(items));
   }
 }

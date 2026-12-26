@@ -5,7 +5,7 @@ Changes in Diet VZN Edition. The history of the original mod is in the
 
 Issue numbers refer to the original repository.
 
-## [1.1.0+26.1.2] - Unreleased
+## [1.1.0+26.1.2] - 2026.12.26
 ### Added
 - Added support for [Thaumaturge](https://www.curseforge.com/minecraft/mc-mods/thaumaturge):
   - Its foods have groups
@@ -14,15 +14,23 @@ Issue numbers refer to the original repository.
 - Added server options for each part of it: `taintDietLoss`, `taintGainPenalty`,
   `taintDurationReduction`, `balancedDietMinimum` and `balancedDietGroups`
 - Added the `diet:taint` mob effect tag, to give other effects the same behavior
-
-## [1.0.4+26.1.2] - 2026.12.26
-### Added
+- The diet tooltips now say what causes each effect. Hover over a bar in the diet screen to see what the
+  group does, active or not ([#53](https://github.com/illusivesoulworks/diet/issues/53))
+- Added marks on the bars of the diet screen where effects start or end
+- Added datapack files with exact values for each food, in `data/<namespace>/diet/foods`
+  ([#103](https://github.com/illusivesoulworks/diet/issues/103))
+- Added the `repeatedFoodPenalty` and `repeatedFoodHistory` server options, to gain less from eating the
+  same food again. Off by default ([#207](https://github.com/illusivesoulworks/diet/issues/207))
+- Added food groups for the grapes and cucumber from Gensokyo Delight
+  ([#226](https://github.com/illusivesoulworks/diet/issues/226))
 - Added a message when the diet starts to cause a harmful effect, with the groups behind it. It can be
   turned off with the new `warnHarmfulEffects` server option
   ([#166](https://github.com/illusivesoulworks/diet/issues/166), [#178](https://github.com/illusivesoulworks/diet/issues/178))
 - Added the `diet:excluded` item tag for foods that should not get groups from their recipe, needed to
   take a food out of a group ([#227](https://github.com/illusivesoulworks/diet/issues/227))
 ### Changed
+- New logo
+- Food tooltips show the gain with the current penalties
 - Effects from the diet now show their icon on the screen
 - Bonuses from the diet are no longer saved with the player, so they do not stay after the mod is removed
 ### Fixed

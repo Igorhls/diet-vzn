@@ -22,6 +22,7 @@ import com.google.common.collect.ImmutableSet;
 import com.illusivesoulworks.diet.api.type.IDietEffect;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.type.IDietSuite;
+import com.illusivesoulworks.diet.common.data.effect.DietEffect;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 
 public final class DietSuite implements IDietSuite {
   private static final Comparator<IDietGroup> ORDER =
@@ -53,7 +55,12 @@ public final class DietSuite implements IDietSuite {
     if (groups != null) {
       set.addAll(groups.keySet());
     }
-    return new DietSuite(tag.getStringOr("Name", ""), set, new ArrayList<>());
+    List<IDietEffect> effects = new ArrayList<>();
+    ListTag list = tag.getListOrEmpty("Effects");
+    for (int i = 0; i < list.size(); i++) {
+      effects.add(DietEffect.load(list.getCompoundOrEmpty(i)));
+    }
+    return new DietSuite(tag.getStringOr("Name", ""), set, effects);
   }
 
   @Override
@@ -86,6 +93,11 @@ public final class DietSuite implements IDietSuite {
       groups.put(group.getName(), group.save());
     }
     tag.put("Groups", groups);
+    ListTag effects = new ListTag();
+    for (IDietEffect effect : this.effects) {
+      effects.add(DietEffect.save(effect));
+    }
+    tag.put("Effects", effects);
     return tag;
   }
 

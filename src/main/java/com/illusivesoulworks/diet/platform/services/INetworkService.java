@@ -18,6 +18,7 @@
 package com.illusivesoulworks.diet.platform.services;
 
 import com.illusivesoulworks.diet.common.data.effect.DietEffectsInfo;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
@@ -38,4 +39,8 @@ public interface INetworkService {
                          Map<Item, Set<String>> generated);
 
   void sendDietSuitesS2C(ServerPlayer player, CompoundTag suites);
+
+  void sendDietFoodsS2C(ServerPlayer player, CompoundTag foods);
+
+  void sendRecentFoodsS2C(ServerPlayer player, List<Item> items);
 }

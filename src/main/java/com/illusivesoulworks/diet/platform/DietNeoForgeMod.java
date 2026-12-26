@@ -7,6 +7,7 @@ import com.illusivesoulworks.diet.common.DietEvents;
 import com.illusivesoulworks.diet.common.command.DietCommand;
 import com.illusivesoulworks.diet.common.command.DietGroupArgument;
 import com.illusivesoulworks.diet.common.config.DietConfigLoader;
+import com.illusivesoulworks.diet.common.data.food.DietFoods;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.illusivesoulworks.diet.common.data.suite.DietSuites;
 import com.illusivesoulworks.diet.common.util.DietValueGenerator;
@@ -62,6 +63,7 @@ public class DietNeoForgeMod {
   private void onAddReloadListeners(AddServerReloadListenersEvent event) {
     event.addListener(DietCommonMod.resource("groups"), DietGroups.SERVER);
     event.addListener(DietCommonMod.resource("suites"), DietSuites.SERVER);
+    event.addListener(DietCommonMod.resource("foods"), DietFoods.SERVER);
   }
 
   private void onServerStarted(ServerStartedEvent event) {

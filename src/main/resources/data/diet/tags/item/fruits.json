@@ -1219,6 +1219,30 @@
     {
       "id": "vinery:white_grape",
       "required": false
+    },
+    {
+      "id": "youkaisfeasts:black_grape",
+      "required": false
+    },
+    {
+      "id": "youkaisfeasts:red_grape",
+      "required": false
+    },
+    {
+      "id": "youkaisfeasts:white_grape",
+      "required": false
+    },
+    {
+      "id": "youkaishomecoming:black_grape",
+      "required": false
+    },
+    {
+      "id": "youkaishomecoming:red_grape",
+      "required": false
+    },
+    {
+      "id": "youkaishomecoming:white_grape",
+      "required": false
     }
   ]
 }

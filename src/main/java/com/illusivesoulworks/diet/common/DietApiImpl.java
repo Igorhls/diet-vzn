@@ -21,6 +21,7 @@ import com.illusivesoulworks.diet.api.DietApi;
 import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.type.IDietResult;
 import com.illusivesoulworks.diet.common.config.DietConfig;
+import com.illusivesoulworks.diet.common.data.food.DietFoods;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.illusivesoulworks.diet.common.util.DietResult;
 import com.illusivesoulworks.diet.common.util.DietValueGenerator;
@@ -47,6 +48,10 @@ public class DietApiImpl extends DietApi {
 
   @Override
   public Set<IDietGroup> getGroups(Player player, ItemStack input) {
+    Map<IDietGroup, Float> values = DietApiImpl.getValues(player, input);
+    if (values != null) {
+      return values.keySet();
+    }
     Set<IDietGroup> groups = new HashSet<>();
     Set<ItemStack> processed = new HashSet<>();
     List<ItemStack> stacks = new ArrayList<>();
@@ -89,6 +94,10 @@ public class DietApiImpl extends DietApi {
 
   @Override
   public IDietResult get(Player player, ItemStack input) {
+    Map<IDietGroup, Float> values = DietApiImpl.getValues(player, input);
+    if (values != null) {
+      return values.isEmpty() ? DietResult.EMPTY : new DietResult(values);
+    }
     float saturation;
     float healing;
     Set<IDietGroup> groups = this.getGroups(player, input);
@@ -131,13 +140,34 @@ public class DietApiImpl extends DietApi {
   @Override
   public IDietResult get(Player player, List<ItemStack> stacks, int food, float saturation) {
     Set<IDietGroup> groups = new HashSet<>();
+    Map<IDietGroup, Float> result = new HashMap<>();
     for (ItemStack stack : stacks) {
-      groups.addAll(this.getGroups(player, stack));
+      Map<IDietGroup, Float> values = DietApiImpl.getValues(player, stack);
+      if (values != null) {
+        values.forEach((group, value) -> result.merge(group, value, Float::sum));
+      } else {
+        groups.addAll(this.getGroups(player, stack));
+      }
     }
-    if (groups.isEmpty()) {
-      return DietResult.EMPTY;
+    if (!groups.isEmpty()) {
+      DietApiImpl.calculate(food, saturation, groups)
+          .forEach((group, value) -> result.merge(group, value, Float::sum));
     }
-    return new DietResult(DietApiImpl.calculate(food, saturation, groups));
+    return result.isEmpty() ? DietResult.EMPTY : new DietResult(result);
+  }
+
+  /**
+   * The exact gains set for the food by a datapack, or null if it has none.
+   */
+  private static Map<IDietGroup, Float> getValues(Player player, ItemStack stack) {
+    Map<String, Float> values = DietFoods.get(player.level(), stack).orElse(null);
+    if (values == null) {
+      return null;
+    }
+    Map<IDietGroup, Float> result = new HashMap<>();
+    values.forEach((name, value) -> DietGroups.getGroup(player.level(), name)
+        .filter(group -> value > 0.0f).ifPresent(group -> result.put(group, value)));
+    return result;
   }
 
   private static Map<IDietGroup, Float> calculate(float healing, float saturation, Set<IDietGroup> groups) {

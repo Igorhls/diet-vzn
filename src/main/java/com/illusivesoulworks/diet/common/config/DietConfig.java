@@ -93,6 +93,9 @@ public class DietConfig {
     public final SpectreConfigSpec.BooleanValue allowOvereating;
     public final SpectreConfigSpec.BooleanValue warnHarmfulEffects;
 
+    public final SpectreConfigSpec.IntValue repeatedFoodPenalty;
+    public final SpectreConfigSpec.IntValue repeatedFoodHistory;
+
     public final SpectreConfigSpec.IntValue taintDietLoss;
     public final SpectreConfigSpec.IntValue taintGainPenalty;
     public final SpectreConfigSpec.IntValue taintDurationReduction;
@@ -155,6 +158,17 @@ public class DietConfig {
               "If enabled, players get a message when their diet starts to cause a harmful effect.")
           .translation(CONFIG_PREFIX + "warnHarmfulEffects")
           .define("warnHarmfulEffects", true);
+
+      repeatedFoodPenalty = builder.comment(
+              "The percentage reduction in diet gains for each time that the same food is in the last foods eaten." +
+                  "\nSet to 0 to turn it off.")
+          .translation(CONFIG_PREFIX + "repeatedFoodPenalty")
+          .defineInRange("repeatedFoodPenalty", 0, 0, 100);
+
+      repeatedFoodHistory = builder.comment(
+              "The number of last foods eaten that count for repeatedFoodPenalty.")
+          .translation(CONFIG_PREFIX + "repeatedFoodHistory")
+          .defineInRange("repeatedFoodHistory", 10, 1, 100);
 
       taintDietLoss = builder.comment(
               "The percentage that each diet group loses per minute under a taint effect." +

@@ -32,20 +32,20 @@ public class DietEffectsInfo {
   private final List<AttributeModifier> modifiers = new ArrayList<>();
   private final List<StatusEffect> effects = new ArrayList<>();
 
-  public void addModifier(Attribute attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation, float amount) {
-    this.modifiers.add(new AttributeModifier(attribute, operation, amount));
+  public void addModifier(Attribute attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation, float amount, int source) {
+    this.modifiers.add(new AttributeModifier(attribute, operation, amount, source));
   }
 
-  public void addModifier(Attribute attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier modifier) {
-    this.modifiers.add(new AttributeModifier(attribute, modifier));
+  public void addModifier(Attribute attribute, net.minecraft.world.entity.ai.attributes.AttributeModifier modifier, int source) {
+    this.modifiers.add(new AttributeModifier(attribute, modifier.operation(), (float) modifier.amount(), source));
   }
 
-  public void addEffect(MobEffect effect, int amplifier) {
-    this.effects.add(new StatusEffect(effect, amplifier));
+  public void addEffect(MobEffect effect, int amplifier, int source) {
+    this.effects.add(new StatusEffect(effect, amplifier, source));
   }
 
-  public void addEffect(MobEffectInstance effectInstance) {
-    this.effects.add(new StatusEffect(effectInstance));
+  public void addEffect(MobEffectInstance effect, int source) {
+    this.effects.add(new StatusEffect(effect.getEffect().value(), effect.getAmplifier(), source));
   }
 
   public List<AttributeModifier> getModifiers() {
@@ -64,6 +64,7 @@ public class DietEffectsInfo {
       modifierTag.putString("AttributeName", Objects.requireNonNull(BuiltInRegistries.ATTRIBUTE.getKey(modifier.attribute)).toString());
       modifierTag.putFloat("Amount", modifier.amount);
       modifierTag.putInt("Operation", modifier.operation.ordinal());
+      modifierTag.putInt("Source", modifier.source);
       modifiersList.add(modifierTag);
     }
     ListTag effectsList = new ListTag();
@@ -71,6 +72,7 @@ public class DietEffectsInfo {
       CompoundTag effectTag = new CompoundTag();
       effectTag.putString("EffectName", Objects.requireNonNull(BuiltInRegistries.MOB_EFFECT.getKey(effect.effect)).toString());
       effectTag.putInt("Amplifier", effect.amplifier);
+      effectTag.putInt("Source", effect.source);
       effectsList.add(effectTag);
     }
     tag.put("Modifiers", modifiersList);
@@ -89,7 +91,7 @@ public class DietEffectsInfo {
       float amount = modifierTag.getFloatOr("Amount", 0.0f);
       int opVal = modifierTag.getIntOr("Operation", 0);
       net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[opVal];
-      info.addModifier(attribute, operation, amount);
+      info.addModifier(attribute, operation, amount, modifierTag.getIntOr("Source", 0));
     }
     ListTag effectsList = tag.getListOrEmpty("Effects");
     for (int i = 0; i < effectsList.size(); i++) {
@@ -98,7 +100,7 @@ public class DietEffectsInfo {
       MobEffect effect = BuiltInRegistries.MOB_EFFECT.getOptional(Identifier.parse(name)).orElse(null);
       if (effect == null) continue;
       int amplifier = effectTag.getIntOr("Amplifier", 0);
-      info.addEffect(effect, amplifier);
+      info.addEffect(effect, amplifier, effectTag.getIntOr("Source", 0));
     }
     return info;
   }
@@ -107,17 +109,13 @@ public class DietEffectsInfo {
     private final Attribute attribute;
     private final net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation;
     private final float amount;
+    private final int source;
 
-    private AttributeModifier(Attribute attributeIn, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operationIn, float amountIn) {
+    private AttributeModifier(Attribute attributeIn, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operationIn, float amountIn, int sourceIn) {
       this.attribute = attributeIn;
       this.operation = operationIn;
       this.amount = amountIn;
-    }
-
-    private AttributeModifier(Attribute attributeIn, net.minecraft.world.entity.ai.attributes.AttributeModifier modifier) {
-      this.attribute = attributeIn;
-      this.operation = modifier.operation();
-      this.amount = (float) modifier.amount();
+      this.source = sourceIn;
     }
 
     public Attribute getAttribute() {
@@ -131,20 +129,24 @@ public class DietEffectsInfo {
     public float getAmount() {
       return this.amount;
     }
+
+    /**
+     * The position in the suite of the effect that gives this modifier.
+     */
+    public int getSource() {
+      return this.source;
+    }
   }
 
   public static final class StatusEffect {
     private final MobEffect effect;
     private final int amplifier;
+    private final int source;
 
-    private StatusEffect(MobEffect effectIn, int amplifierIn) {
+    private StatusEffect(MobEffect effectIn, int amplifierIn, int sourceIn) {
       this.effect = effectIn;
       this.amplifier = amplifierIn;
-    }
-
-    private StatusEffect(MobEffectInstance effectInstance) {
-      this.effect = effectInstance.getEffect().value();
-      this.amplifier = effectInstance.getAmplifier();
+      this.source = sourceIn;
     }
 
     public MobEffect getEffect() {
@@ -153,6 +155,13 @@ public class DietEffectsInfo {
 
     public int getAmplifier() {
       return this.amplifier;
+    }
+
+    /**
+     * The position in the suite of the effect that gives this status effect.
+     */
+    public int getSource() {
+      return this.source;
     }
   }
 }
