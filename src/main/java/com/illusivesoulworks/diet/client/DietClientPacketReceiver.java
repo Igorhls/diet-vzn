@@ -20,11 +20,13 @@ package com.illusivesoulworks.diet.client;
 import com.illusivesoulworks.diet.api.type.IDietTracker;
 import com.illusivesoulworks.diet.client.screen.DietScreen;
 import com.illusivesoulworks.diet.common.data.effect.DietEffectsInfo;
+import com.illusivesoulworks.diet.common.data.food.DietFoods;
 import com.illusivesoulworks.diet.common.data.group.DietGroups;
 import com.illusivesoulworks.diet.common.data.suite.DietSuites;
 import com.illusivesoulworks.diet.common.network.server.SPacketActivate;
 import com.illusivesoulworks.diet.common.network.server.SPacketDiet;
 import com.illusivesoulworks.diet.common.network.server.SPacketEaten;
+import com.illusivesoulworks.diet.common.network.server.SPacketRecentFoods;
 import com.illusivesoulworks.diet.common.util.DietValueGenerator;
 import com.illusivesoulworks.diet.platform.Services;
 import java.util.Map;
@@ -69,6 +71,18 @@ public class DietClientPacketReceiver {
         }
       });
     }
+  }
+
+  public static void handleRecentFoods(SPacketRecentFoods msg) {
+    Player player = Minecraft.getInstance().player;
+
+    if (player != null) {
+      Services.CAPABILITY.get(player).ifPresent(diet -> diet.setRecentFoods(msg.items()));
+    }
+  }
+
+  public static void handleFoods(CompoundTag foods) {
+    DietFoods.CLIENT.load(foods);
   }
 
   public static void handleEffectsInfo(DietEffectsInfo info) {

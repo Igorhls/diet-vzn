@@ -41,7 +41,8 @@ no key assigned by default.
 ![Diet effects](https://i.ibb.co/7vmZfpD/diet-effects.png)
 
 Depending on the value of each group, you receive attribute changes or status effects. Hover over the
-inventory button to see the ones that are active.
+inventory button to see the ones that are active and what causes them, or over a bar in the diet screen
+to see everything that the group does. The marks on the bars show where effects start or end.
 
 ## Customization
 
@@ -53,7 +54,8 @@ the config files:
 | Which foods belong to a group | item tag `data/diet/tags/item/<group>.json` |
 | Gain, decay, color, icon, order and default value of a group | `data/<namespace>/diet/groups/<group>.json` |
 | Active groups and their effects | `data/<namespace>/diet/suites/builtin.json` |
-| Death penalty, group penalties, food overrides and overeating | `diet-server.toml` |
+| Exact gains of a food | `data/<namespace>/diet/foods/<name>.json` |
+| Death penalty, group and repeated food penalties, food overrides and overeating | `diet-server.toml` |
 | Taint and balanced diet | `diet-server.toml` |
 | Effects that count as taint | mob effect tag `data/diet/tags/mob_effect/taint.json` |
 | Inventory button, text color and food tooltips | `diet-client.toml` |
@@ -80,6 +82,20 @@ off for the food, so tag it with every group it should have.
 
 To take a food out of a group, use `remove` in the group tag and add the food to
 `data/diet/tags/item/excluded.json`, or it gets the group back from its recipe.
+
+To set the exact gains of a food, list it with a value from `0.0` to `1.0` for each group. Items and item
+tags are accepted, and items win over tags. These values replace the calculated ones and
+`foodOverrides`. Cakes and other placed foods give them on every bite:
+
+`data/mypack/diet/foods/special.json`
+```json
+{
+  "values": {
+    "minecraft:golden_apple": { "fruits": 0.2, "sugars": 0.05 },
+    "#c:foods/soup": { "vegetables": 0.1 }
+  }
+}
+```
 
 The [wiki of the original mod](https://github.com/illusivesoulworks/diet/wiki) has more details about
 groups and effects.
@@ -121,7 +137,7 @@ Abnormals Delight, Aquaculture 2, Ars Nouveau, Artifacts, Atmospheric, Autumnity
 Brewin' And Chewin', Buzzier Bees, Corn Delight, Create, Create Confectionery,
 Create Crafts & Additions, Cultural Delights, Cyclic, Ecologics, End's Delight, Ender's Delight,
 Environmental, EvilCraft, Expanded Delight, Farmer's Delight, Forbidden and Arcanus,
-Forestry: Community Edition, Gilded Ingot, Integrated Dynamics, Let's Do (Bakery, Beachparty,
+Forestry: Community Edition, Gensokyo Delight, Gilded Ingot, Integrated Dynamics, Let's Do (Bakery, Beachparty,
 Brewery, Candlelight, Farm & Charm, HerbalBrews, Meadow, Vinery and WilderNature), Mowzie's Mobs,
 My Nether's Delight, Neapolitan, Ocean's Delight, Pam's HarvestCraft 2 (Crops, Food Core,
 Food Extended and Trees), PneumaticCraft: Repressurized, Project: Vibrant Journeys, Quark,

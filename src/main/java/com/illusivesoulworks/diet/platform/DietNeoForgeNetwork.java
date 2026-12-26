@@ -4,7 +4,9 @@ import com.illusivesoulworks.diet.common.network.server.SPacketActivate;
 import com.illusivesoulworks.diet.common.network.server.SPacketDiet;
 import com.illusivesoulworks.diet.common.network.server.SPacketEaten;
 import com.illusivesoulworks.diet.common.network.server.SPacketEffectsInfo;
+import com.illusivesoulworks.diet.common.network.server.SPacketFoods;
 import com.illusivesoulworks.diet.common.network.server.SPacketGroups;
+import com.illusivesoulworks.diet.common.network.server.SPacketRecentFoods;
 import com.illusivesoulworks.diet.common.network.server.SPacketSuites;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -23,5 +25,7 @@ public class DietNeoForgeNetwork {
     registrar.playToClient(SPacketEaten.TYPE, SPacketEaten.STREAM_CODEC, SPacketEaten::handle);
     registrar.playToClient(SPacketGroups.TYPE, SPacketGroups.STREAM_CODEC, SPacketGroups::handle);
     registrar.playToClient(SPacketSuites.TYPE, SPacketSuites.STREAM_CODEC, SPacketSuites::handle);
+    registrar.playToClient(SPacketFoods.TYPE, SPacketFoods.STREAM_CODEC, SPacketFoods::handle);
+    registrar.playToClient(SPacketRecentFoods.TYPE, SPacketRecentFoods.STREAM_CODEC, SPacketRecentFoods::handle);
   }
 }

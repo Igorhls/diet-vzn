@@ -66,5 +66,16 @@
   "gui.diet.config.balancedDietMinimum.name": "Balanced diet minimum",
   "gui.diet.config.balancedDietMinimum.description": "The minimum percentage of each required group for a balanced diet.",
   "gui.diet.config.balancedDietGroups.name": "Balanced diet groups",
-  "gui.diet.config.balancedDietGroups.description": "The diet groups needed for a balanced diet."
+  "gui.diet.config.balancedDietGroups.description": "The diet groups needed for a balanced diet.",
+  "tooltip.diet.above": "%s at %s%% or more",
+  "tooltip.diet.below": "%s at %s%% or less",
+  "tooltip.diet.between": "%s between %s%% and %s%%",
+  "tooltip.diet.match.every": "Each of %s",
+  "tooltip.diet.match.any": "Any of %s",
+  "tooltip.diet.match.average": "Average of %s",
+  "tooltip.diet.match.none": "Unless %s",
+  "gui.diet.config.repeatedFoodPenalty.name": "Penalty for repeated food",
+  "gui.diet.config.repeatedFoodPenalty.description": "The percentage reduction in diet gains for each time that the same food is in the last foods eaten.\nSet to 0 to turn it off.",
+  "gui.diet.config.repeatedFoodHistory.name": "Foods remembered",
+  "gui.diet.config.repeatedFoodHistory.description": "The number of last foods eaten that count for the penalty for repeated food."
 }

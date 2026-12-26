@@ -66,5 +66,16 @@
   "gui.diet.config.balancedDietMinimum.name": "Mínimo para uma dieta equilibrada",
   "gui.diet.config.balancedDietMinimum.description": "A porcentagem mínima de cada grupo exigido para uma dieta equilibrada.",
   "gui.diet.config.balancedDietGroups.name": "Grupos da dieta equilibrada",
-  "gui.diet.config.balancedDietGroups.description": "Os grupos alimentares exigidos para uma dieta equilibrada."
+  "gui.diet.config.balancedDietGroups.description": "Os grupos alimentares exigidos para uma dieta equilibrada.",
+  "tooltip.diet.above": "%s em %s%% ou mais",
+  "tooltip.diet.below": "%s em %s%% ou menos",
+  "tooltip.diet.between": "%s entre %s%% e %s%%",
+  "tooltip.diet.match.every": "Cada um de %s",
+  "tooltip.diet.match.any": "Qualquer um de %s",
+  "tooltip.diet.match.average": "Média de %s",
+  "tooltip.diet.match.none": "Exceto com %s",
+  "gui.diet.config.repeatedFoodPenalty.name": "Penalidade por repetir comida",
+  "gui.diet.config.repeatedFoodPenalty.description": "A redução em porcentagem do ganho para cada vez que a mesma comida aparece entre as últimas consumidas.\nUse 0 para desligar.",
+  "gui.diet.config.repeatedFoodHistory.name": "Comidas lembradas",
+  "gui.diet.config.repeatedFoodHistory.description": "Quantas das últimas comidas consumidas contam para a penalidade por repetir comida."
 }

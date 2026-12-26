@@ -94,6 +94,7 @@ public class DietClientEvents {
     IDietResult result = DietApi.getInstance().get(player, stack);
     if (result != DietResult.EMPTY) {
       Map<IDietGroup, Float> groups = new HashMap<>(result.get());
+      float scale = Services.CAPABILITY.get(player).map(tracker -> tracker.getGainScale(stack)).orElse(1.0f);
       Services.CAPABILITY.get(player).ifPresent(tracker -> {
         Set<String> suiteGroups = DietSuites.getGroupNames(player.level(), tracker.getSuite());
         groups.keySet().removeIf(group -> !suiteGroups.contains(group.getName()));
@@ -105,7 +106,7 @@ public class DietClientEvents {
         List<MutableComponent> harmful = new ArrayList<>();
         for (Map.Entry<IDietGroup, Float> entry : groups.entrySet()) {
           MutableComponent groupName = Component.translatable("groups.diet." + entry.getKey().getName() + ".name");
-          MutableComponent itemTooltip = specialFood ? Component.translatable("tooltip.diet.group_", groupName) : (entry.getValue() > 0.0f ? Component.translatable("tooltip.diet.group", DECIMALFORMAT.format(entry.getValue() * 100.0f), groupName) : null);
+          MutableComponent itemTooltip = specialFood ? Component.translatable("tooltip.diet.group_", groupName) : (entry.getValue() > 0.0f ? Component.translatable("tooltip.diet.group", DECIMALFORMAT.format(entry.getValue() * scale * 100.0f), groupName) : null);
           if (itemTooltip == null) continue;
           itemTooltip.withStyle(entry.getKey().isBeneficial() ? ChatFormatting.GREEN : ChatFormatting.RED);
           (entry.getKey().isBeneficial() ? beneficial : harmful).add(itemTooltip);

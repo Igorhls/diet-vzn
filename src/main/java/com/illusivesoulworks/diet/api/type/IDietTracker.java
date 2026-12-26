@@ -74,6 +74,20 @@ public interface IDietTracker {
 
   void setEaten(Set<Item> foods);
 
+  /**
+   * The multiplier applied to the diet gains of a food for this player at the moment.
+   */
+  default float getGainScale(ItemStack stack) {
+    return 1.0f;
+  }
+
+  default List<Item> getRecentFoods() {
+    return List.of();
+  }
+
+  default void setRecentFoods(List<Item> foods) {
+  }
+
   void save(CompoundTag tag);
 
   void load(CompoundTag tag);
