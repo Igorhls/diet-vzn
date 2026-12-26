@@ -79,6 +79,32 @@ public class DietValueGenerator {
       List<Item> trail = new ArrayList<>();
       DietValueGenerator.findGroups(groups, item, trail);
     }
+    DietValueGenerator.retryEmptyItems(groups);
+  }
+
+  /**
+   * Items that can be crafted into each other, such as a pie and its slices, are left without groups
+   * when the search reaches them through their own recipe. By now the other item has been resolved, so
+   * search again until nothing else is found.
+   */
+  private static void retryEmptyItems(Set<IDietGroup> groups) {
+    boolean changed;
+
+    do {
+      changed = false;
+      List<Item> empty = GENERATED.entrySet().stream()
+          .filter(entry -> entry.getValue().isEmpty() && RECIPES.containsKey(entry.getKey()))
+          .map(Map.Entry::getKey).toList();
+
+      for (Item item : empty) {
+        GENERATED.remove(item);
+        TRAILS.remove(item);
+
+        if (!DietValueGenerator.findGroups(groups, item, new ArrayList<>()).isEmpty()) {
+          changed = true;
+        }
+      }
+    } while (changed);
   }
 
   private static Set<IDietGroup> findGroups(Set<IDietGroup> groups, Item targetItem, List<Item> trail) {

@@ -244,6 +244,70 @@
     {
       "id": "xercamod:sweet_berry_pie",
       "required": false
+    },
+    {
+      "id": "bakery:apple_pie",
+      "required": false
+    },
+    {
+      "id": "bakery:bundt_cake",
+      "required": false
+    },
+    {
+      "id": "bakery:chocolate_cake",
+      "required": false
+    },
+    {
+      "id": "bakery:chocolate_gateau",
+      "required": false
+    },
+    {
+      "id": "bakery:chocolate_tart",
+      "required": false
+    },
+    {
+      "id": "bakery:glowberry_tart",
+      "required": false
+    },
+    {
+      "id": "bakery:linzer_tart",
+      "required": false
+    },
+    {
+      "id": "bakery:pudding",
+      "required": false
+    },
+    {
+      "id": "bakery:strawberry_cake",
+      "required": false
+    },
+    {
+      "id": "bakery:sweetberry_cake",
+      "required": false
+    },
+    {
+      "id": "ends_delight:chorus_fruit_pie",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:honeyed_goat_cheese_tart",
+      "required": false
+    },
+    {
+      "id": "meadow:cheese_tart",
+      "required": false
+    },
+    {
+      "id": "meadow:cheesecake",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:bread_loaf",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:magma_cake_block",
+      "required": false
     }
   ]
 }

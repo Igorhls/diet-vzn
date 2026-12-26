@@ -28,6 +28,7 @@ import com.illusivesoulworks.diet.DietCommonMod;
 import com.illusivesoulworks.diet.DietConstants;
 import com.illusivesoulworks.diet.api.type.IDietAttribute;
 import com.illusivesoulworks.diet.api.type.IDietCondition;
+import com.illusivesoulworks.diet.api.type.IDietGroup;
 import com.illusivesoulworks.diet.api.type.IDietStatusEffect;
 import com.illusivesoulworks.diet.api.type.IDietSuite;
 import com.illusivesoulworks.diet.common.data.effect.DietEffect;
@@ -40,6 +41,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -67,6 +69,12 @@ public class DietSuites extends SimpleJsonResourceReloadListener {
   public static Optional<IDietSuite> getSuite(Level level, String name) {
     DietSuites instance = level.isClientSide() ? CLIENT : SERVER;
     return Optional.ofNullable(instance.suites.get(name));
+  }
+
+  public static Set<String> getGroupNames(Level level, String suite) {
+    return getSuite(level, suite)
+        .map(value -> value.getGroups().stream().map(IDietGroup::getName).collect(Collectors.toSet()))
+        .orElse(Set.of());
   }
 
   public CompoundTag save() {

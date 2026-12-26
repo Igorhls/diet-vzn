@@ -50,8 +50,8 @@ the config files:
 | Which foods belong to a group | item tag `data/diet/tags/item/<group>.json` |
 | Gain, decay, color, icon, order and default value of a group | `data/<namespace>/diet/groups/<group>.json` |
 | Active groups and their effects | `data/<namespace>/diet/suites/builtin.json` |
-| Death penalty, group penalties and food overrides | `diet-server.toml` |
-| Inventory button and text color | `diet-client.toml` |
+| Death penalty, group penalties, food overrides and overeating | `diet-server.toml` |
+| Inventory button, text color and food tooltips | `diet-client.toml` |
 
 Files in your own namespace are merged with the defaults, so you only need the values you want to
 change. This makes fruits fill twice as fast:
@@ -98,13 +98,15 @@ All commands require operator permissions.
 
 Besides vanilla, the default groups include foods from these mods available for NeoForge 1.21.1:
 
-Abnormals Delight, Aquaculture 2, Ars Nouveau, Artifacts, Atmospheric, Autumnity, Buzzier Bees,
-Corn Delight, Create, Create Confectionery, Create Crafts & Additions, Cultural Delights, Cyclic,
-Ecologics, Ender's Delight, Environmental, EvilCraft, Farmer's Delight, Forbidden and Arcanus,
-Forestry: Community Edition, Gilded Ingot, Integrated Dynamics, Mowzie's Mobs, Neapolitan,
-Pam's HarvestCraft 2 (Crops, Food Core, Food Extended and Trees), PneumaticCraft: Repressurized,
-Project: Vibrant Journeys, Quark, Silent Gear, Supplementaries, The Undergarden, Upgrade Aquatic and
-Wyrmroost.
+Abnormals Delight, Aquaculture 2, Ars Nouveau, Artifacts, Atmospheric, Autumnity,
+Brewin' And Chewin', Buzzier Bees, Corn Delight, Create, Create Confectionery,
+Create Crafts & Additions, Cultural Delights, Cyclic, Ecologics, End's Delight, Ender's Delight,
+Environmental, EvilCraft, Expanded Delight, Farmer's Delight, Forbidden and Arcanus,
+Forestry: Community Edition, Gilded Ingot, Integrated Dynamics, Let's Do (Bakery, Beachparty,
+Brewery, Candlelight, Farm & Charm, HerbalBrews, Meadow, Vinery and WilderNature), Mowzie's Mobs,
+My Nether's Delight, Neapolitan, Ocean's Delight, Pam's HarvestCraft 2 (Crops, Food Core,
+Food Extended and Trees), PneumaticCraft: Repressurized, Project: Vibrant Journeys, Quark,
+Silent Gear, Supplementaries, The Undergarden, Upgrade Aquatic and Wyrmroost.
 
 Most of this list comes from the original Diet, so a food added recently by one of these mods may be
 missing. Other mods work too when their foods use the common `c:` tags or are crafted from foods that

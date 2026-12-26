@@ -124,10 +124,15 @@ public class PlayerDietTracker implements IDietTracker {
     }
   }
 
+  private boolean canGainFromFood() {
+    return DietConfig.SERVER.allowOvereating.get()
+        || this.prevFood != this.player.getFoodData().getFoodLevel();
+  }
+
   @Override
   public void consume(ItemStack stack, int healing, float saturationModifier) {
     IDietResult result;
-    if (this.active && this.prevFood != this.player.getFoodData().getFoodLevel() && !Services.EVENT.fireConsumeStackEvent(stack, this.player) && (result = DietApi.getInstance().get(this.player, stack, healing, saturationModifier)) != DietResult.EMPTY) {
+    if (this.active && this.canGainFromFood() && !Services.EVENT.fireConsumeStackEvent(stack, this.player) && (result = DietApi.getInstance().get(this.player, stack, healing, saturationModifier)) != DietResult.EMPTY) {
       this.addEaten(stack.getItem());
       this.apply(result);
     }
@@ -136,7 +141,7 @@ public class PlayerDietTracker implements IDietTracker {
   @Override
   public void consume(List<ItemStack> stacks, int healing, float saturationModifier) {
     IDietResult result;
-    if (this.active && this.prevFood != this.player.getFoodData().getFoodLevel() && (result = DietApi.getInstance().get(this.player, stacks, healing, saturationModifier)) != DietResult.EMPTY) {
+    if (this.active && this.canGainFromFood() && (result = DietApi.getInstance().get(this.player, stacks, healing, saturationModifier)) != DietResult.EMPTY) {
       this.apply(result);
     }
   }
@@ -144,7 +149,7 @@ public class PlayerDietTracker implements IDietTracker {
   @Override
   public void consume(ItemStack stack) {
     IDietResult result;
-    if (this.active && this.prevFood != this.player.getFoodData().getFoodLevel() && !Services.EVENT.fireConsumeStackEvent(stack, this.player) && (result = DietApi.getInstance().get(this.player, stack)) != DietResult.EMPTY) {
+    if (this.active && this.canGainFromFood() && !Services.EVENT.fireConsumeStackEvent(stack, this.player) && (result = DietApi.getInstance().get(this.player, stack)) != DietResult.EMPTY) {
       this.addEaten(stack.getItem());
       this.apply(result);
     }
@@ -279,9 +284,16 @@ public class PlayerDietTracker implements IDietTracker {
   private void apply(IDietResult result) {
     Map<IDietGroup, Float> entries = result.get();
     Map<String, Float> applied = new HashMap<>();
+    Set<String> suiteGroups = DietSuites.getGroupNames(this.player.level(), this.suite);
     for (Map.Entry<IDietGroup, Float> entry : entries.entrySet()) {
-      String name = entry.getKey().getName();
-      float value = Mth.clamp(entry.getValue() + this.values.get(name), 0.0f, 1.0f);
+      IDietGroup group = entry.getKey();
+      String name = group.getName();
+      if (!suiteGroups.contains(name)) {
+        continue;
+      }
+      // Groups added by a datapack reload have no value yet
+      float current = this.values.getOrDefault(name, group.getDefaultValue());
+      float value = Mth.clamp(entry.getValue() + current, 0.0f, 1.0f);
       this.values.put(name, value);
       applied.put(name, value);
     }

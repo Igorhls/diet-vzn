@@ -22,6 +22,7 @@ import com.illusivesoulworks.diet.common.util.PlayerSensitive;
 import com.illusivesoulworks.diet.platform.Services;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -38,6 +39,20 @@ public class DietMixinFoodData implements PlayerSensitive {
 
   @Inject(at = @At("TAIL"), method = "eat(IF)V")
   public void diet$eat(int healing, float saturationModifier, CallbackInfo ci) {
+    this.diet$consumeCaptured(healing, saturationModifier);
+  }
+
+  @Inject(at = @At("TAIL"), method = "eat(Lnet/minecraft/world/food/FoodProperties;)V")
+  public void diet$eat(FoodProperties food, CallbackInfo ci) {
+
+    if (food.nutrition() > 0) {
+      // Absolute saturation back to the modifier that the diet values are based on
+      this.diet$consumeCaptured(food.nutrition(), food.saturation() / (food.nutrition() * 2.0f));
+    }
+  }
+
+  @Unique
+  private void diet$consumeCaptured(int healing, float saturationModifier) {
 
     if (this.diet_player == null) {
       return;

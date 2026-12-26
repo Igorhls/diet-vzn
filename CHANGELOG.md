@@ -3,6 +3,30 @@
 Changes in Diet VZN Edition, for Minecraft 1.21.1. The history of the original mod is in the
 [Diet repository](https://github.com/illusivesoulworks/diet/blob/1.20.x/CHANGELOG.md).
 
+Issue numbers refer to the original repository.
+
+## [1.0.2+1.21.1] - 2026.12.26
+### Added
+- Added a `showFoodTooltips` client option to turn off the diet groups in food tooltips
+  ([#209](https://github.com/illusivesoulworks/diet/issues/209))
+- Added an `allowOvereating` server option, disabled by default, so that food eaten with a full hunger
+  bar also counts ([#151](https://github.com/illusivesoulworks/diet/issues/151))
+- Added food groups for Brewin' And Chewin', End's Delight, Expanded Delight, My Nether's Delight,
+  Ocean's Delight and the Let's Do mods (Bakery, Beachparty, Brewery, Candlelight, Farm & Charm,
+  HerbalBrews, Meadow, Vinery and WilderNature)
+- Added Brazilian Portuguese translation
+### Changed
+- `hideTooltipsUntilEaten` no longer hides tooltips from players in creative mode
+  ([#212](https://github.com/illusivesoulworks/diet/issues/212))
+### Fixed
+- Fixed a crash when eating food from a group that is not in the player's suite
+  ([#177](https://github.com/illusivesoulworks/diet/issues/177),
+  [#195](https://github.com/illusivesoulworks/diet/issues/195)). These groups are no longer shown in
+  tooltips either
+- Fixed food eaten directly from blocks of other mods, such as pies from Farmer's Delight, not counting
+- Fixed some foods, such as pie slices, randomly having no food groups after opening a world
+- Fixed the missing name of the natural regeneration attribute
+
 ## [1.0.1+1.21.1] - 2026.12.26
 ### Changed
 - SpectreLib is now bundled as the official library (0.17.2) instead of a copy of its source code

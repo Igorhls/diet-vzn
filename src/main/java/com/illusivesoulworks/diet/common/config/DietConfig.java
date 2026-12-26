@@ -55,6 +55,7 @@ public class DietConfig {
     public final SpectreConfigSpec.IntValue buttonY;
     public final SpectreConfigSpec.ConfigValue<String> textColor;
     public final SpectreConfigSpec.BooleanValue addButton;
+    public final SpectreConfigSpec.BooleanValue showFoodTooltips;
 
     public Client(SpectreConfigSpec.Builder builder) {
       addButton =
@@ -70,6 +71,10 @@ public class DietConfig {
       textColor =
           builder.comment("The primary text color of the Diet GUI, as an integer or hexadecimal.")
               .translation(CONFIG_PREFIX + "textColor").define("textColor", "4210752");
+
+      showFoodTooltips =
+          builder.comment("If enabled, food tooltips show the diet groups that the food gives.")
+              .translation(CONFIG_PREFIX + "showFoodTooltips").define("showFoodTooltips", true);
     }
   }
 
@@ -85,6 +90,7 @@ public class DietConfig {
 
     public final SpectreConfigSpec.BooleanValue hideTooltipsUntilEaten;
     public final SpectreConfigSpec.BooleanValue generateGroupsForEmptyItems;
+    public final SpectreConfigSpec.BooleanValue allowOvereating;
 
     public Server(SpectreConfigSpec.Builder builder) {
       deathPenaltyMin =
@@ -128,9 +134,15 @@ public class DietConfig {
           .define("generateGroupsForEmptyItems", true);
 
       hideTooltipsUntilEaten = builder.comment(
-              "If enabled, food group tooltips are hidden until player has eaten that type of item.")
+              "If enabled, food group tooltips are hidden until player has eaten that type of item." +
+                  "\nPlayers in creative mode always see them.")
           .translation(CONFIG_PREFIX + "hideTooltipsUntilEaten")
           .define("hideTooltipsUntilEaten", false);
+
+      allowOvereating = builder.comment(
+              "If enabled, food eaten with a full hunger bar also increases diet groups.")
+          .translation(CONFIG_PREFIX + "allowOvereating")
+          .define("allowOvereating", false);
     }
 
     private final Map<Item, Float> overrideMap = new HashMap<>();

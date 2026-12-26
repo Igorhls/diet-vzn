@@ -23,16 +23,19 @@ import com.illusivesoulworks.diet.api.type.IDietResult;
 import com.illusivesoulworks.diet.client.screen.DietScreen;
 import com.illusivesoulworks.diet.client.screen.DynamicButton;
 import com.illusivesoulworks.diet.common.config.DietConfig;
+import com.illusivesoulworks.diet.common.data.suite.DietSuites;
 import com.illusivesoulworks.diet.common.util.DietResult;
 import com.illusivesoulworks.diet.platform.ClientServices;
 import com.illusivesoulworks.diet.platform.Services;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -82,15 +85,19 @@ public class DietClientEvents {
   }
 
   public static void renderItemTooltip(Player player, ItemStack stack, List<Component> tooltips) {
-    if (player == null) {
+    if (player == null || !DietConfig.CLIENT.showFoodTooltips.get()) {
       return;
     }
-    if (DietConfig.SERVER.hideTooltipsUntilEaten.get() && Services.CAPABILITY.get(player).map(tracker -> !tracker.getEaten().contains(stack.getItem())).orElse(false)) {
+    if (DietConfig.SERVER.hideTooltipsUntilEaten.get() && !player.isCreative() && Services.CAPABILITY.get(player).map(tracker -> !tracker.getEaten().contains(stack.getItem())).orElse(false)) {
       return;
     }
     IDietResult result = DietApi.getInstance().get(player, stack);
     if (result != DietResult.EMPTY) {
-      Map<IDietGroup, Float> groups = result.get();
+      Map<IDietGroup, Float> groups = new HashMap<>(result.get());
+      Services.CAPABILITY.get(player).ifPresent(tracker -> {
+        Set<String> suiteGroups = DietSuites.getGroupNames(player.level(), tracker.getSuite());
+        groups.keySet().removeIf(group -> !suiteGroups.contains(group.getName()));
+      });
       boolean specialFood = stack.is(SPECIAL_FOOD);
       if (!groups.isEmpty()) {
         List<Component> groupsTooltips = new ArrayList<>();

@@ -24,7 +24,7 @@
   "key.diet.category": "Diet",
   "key.diet.open.desc": "Open Diet Screen",
   "attribute.diet.modifier.disabled": "No %s",
-  "diet.naturalRegeneration": "Natural Regeneration",
+  "attribute.name.diet.natural_regeneration": "Natural Regeneration",
   "gui.diet.config.buttonX.name": "Button horizontal position",
   "gui.diet.config.buttonX.description": "The x-position of the Diet GUI button in player inventories.",
   "gui.diet.config.buttonY.name": "Button vertical position",
@@ -33,6 +33,8 @@
   "gui.diet.config.addButton.description": "If enabled, a button to the Diet GUI appears in player inventories.",
   "gui.diet.config.textColor.name": "Diet menu text color",
   "gui.diet.config.textColor.description": "The primary text color of the Diet GUI, as an integer or hexadecimal.",
+  "gui.diet.config.showFoodTooltips.name": "Show food tooltips",
+  "gui.diet.config.showFoodTooltips.description": "If enabled, food tooltips show the diet groups that the food gives.",
   "gui.diet.config.deathPenaltyMin.name": "Minimum percent after death penalty",
   "gui.diet.config.deathPenaltyMin.description": "The minimum percentage that diet groups can be reduced to upon death.",
   "gui.diet.config.deathPenaltyLoss.name": "Death penalty percent loss",
@@ -48,5 +50,7 @@
   "gui.diet.config.generateGroupsForEmptyItems.name": "Generate food groups for unclassified items",
   "gui.diet.config.generateGroupsForEmptyItems.description": "If enabled, food groups are assigned to unclassified items based on ingredients.",
   "gui.diet.config.hideTooltipsUntilEaten.name": "Hide tooltips for uneaten items",
-  "gui.diet.config.hideTooltipsUntilEaten.description": "If enabled, food group tooltips are hidden until player has eaten that type of item."
+  "gui.diet.config.hideTooltipsUntilEaten.description": "If enabled, food group tooltips are hidden until player has eaten that type of item.\nPlayers in creative mode always see them.",
+  "gui.diet.config.allowOvereating.name": "Allow overeating",
+  "gui.diet.config.allowOvereating.description": "If enabled, food eaten with a full hunger bar also increases diet groups."
 }
